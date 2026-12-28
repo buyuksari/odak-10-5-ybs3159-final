@@ -30,7 +30,7 @@ function render(markdown, logo) {
   const lines = markdown.split('\n');
   const out = [];
   let i = 0;
-  const startsBlock = (line) => /^(#{1,6} |~~~|> |- |\||<)/.test(line);
+  const startsBlock = (line) => /^(#{1,6} |~~~|> |- |\d+\. |\||<)/.test(line);
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i += 1; continue; }
@@ -62,6 +62,13 @@ function render(markdown, logo) {
       const items = [];
       while (lines[i]?.startsWith('- ')) items.push(`<li>${inline(lines[i++].slice(2))}</li>`);
       out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    if (/^\d+\. /.test(line)) {
+      const items = [];
+      const start = Number.parseInt(line, 10);
+      while (/^\d+\. /.test(lines[i] ?? '')) items.push(`<li>${inline(lines[i++].replace(/^\d+\. /, ''))}</li>`);
+      out.push(`<ol start="${start}">${items.join('')}</ol>`);
       continue;
     }
     if (line.startsWith('|')) {
@@ -109,9 +116,9 @@ h2{color:#0F3D6E;font-size:17pt;font-weight:650;padding-bottom:7px;border-bottom
 h3{color:#1F5A48;font-size:12.5pt;font-weight:650;margin:0 0 7px}
 h4{color:#0F3D6E;font-size:11pt;margin:10px 0 4px}
 h5{color:#1F5A48;font-size:10pt;margin:8px 0 3px}
-p,ul,blockquote,table,pre{margin:0 0 8px}
+p,ul,ol,blockquote,table,pre{margin:0 0 8px}
 p,li{orphans:3;widows:3}
-ul{padding-left:17px}
+ul,ol{padding-left:17px}
 li{margin-bottom:2px}
 a{color:#0F3D6E;text-decoration:none}
 code{font:8.4pt/1.4 ui-monospace,"DejaVu Sans Mono",monospace;background:#F4EFE2;border-radius:3px;padding:0 2px;overflow-wrap:anywhere}

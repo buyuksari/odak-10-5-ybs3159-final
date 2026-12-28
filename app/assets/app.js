@@ -79,7 +79,7 @@ function paintCapsule(){
 }
 function render(move=false){
  actions=[];let auth=!user||page==='intro'
- $('header').innerHTML=`<strong><img class="brand-mark" src="assets/logo_mark.png" alt="">ODAK 10,5</strong><button type=button id="liveCapsule" class="capsule" aria-label="Canlı durum"></button><div style="flex:1"></div><button type=button id=mode aria-label="Tema değiştir" data-i="${bind(()=>{let apply=()=>{db.theme=dark()?0:1;theme();if(page==='settings')render()};document.startViewTransition?document.startViewTransition(apply):apply()})}"></button>`+(auth?'':btn(icon('qr-code'),'ticket','qrbtn','QR'))
+ $('header').innerHTML=`<strong><img class="brand-mark" src="assets/logo_mark.png" alt="">ODAK 10,5</strong><button type=button id="liveCapsule" class="capsule" aria-label="Canlı durum"></button><div style="flex:1"></div><button type=button id=mode aria-label="Tema değiştir" data-i="${bind(()=>{let apply=()=>{db.theme=dark()?0:1;theme();if(page==='settings')render()};document.startViewTransition?document.startViewTransition(apply).ready.catch(()=>{}):apply()})}"></button>`+(auth?'':btn(icon('qr-code'),'ticket','qrbtn','QR'))
  theme()
  $('nav').hidden=auth
  $('nav').style.setProperty('--tab',tab)
@@ -349,13 +349,6 @@ function qr(code,metaTitle=''){
   btn(icon('download')+' Bileti İndir (PNG)',()=>downloadTicketPng({code,title:metaTitle||'Kafe Teslim Bileti',subtitle:'Giriş & Bahçe · Self-Servis Barı'}),'ghost')+
   '</div></div></div>'
 }
-function wifiCard(){
- const ssid='ODAK_10_5_Fiber',pass='Odak105Bandirma'
- const q=qrcode(0,'M');q.addData(`WIFI:T:WPA;S:${ssid};P:${pass};;`);q.make()
- return `<div class="wifi-card"><div class="row"><div class="wifi-title">${icon('wifi')}<div><b>${ssid}</b><small>1 Gbps · Misafir Wi-Fi</small></div></div>`+
-  btn(icon('copy')+' Şifre',async()=>{try{await navigator.clipboard.writeText(pass);toast('Wi-Fi şifresi kopyalandı.','ok')}catch{toast('Şifre: '+pass)}},'ghost')+
-  `</div><div class="wifi-pass"><small>Şifre</small><code>${pass}</code></div><details class="wifi-qr"><summary>Kamera ile bağlan (Wi-Fi QR)</summary><div class="code">${q.createSvgTag(4,16)}</div></details></div>`
-}
 function dish(i){
  return `<img class="dish-img" src="assets/cafe_${i}.jpg" alt="" loading="lazy">`
 }
@@ -435,7 +428,7 @@ Object.assign(screens,{
  reserve:reservationForm,review,
  payment:checkoutView,
  receipt:()=>title('Rezervasyon durumu')+ticket(chosen)+cta('Kayıtlarım','reservations'),
- ticket:()=>title('QR giriş kartı')+ticket(next())+wifiCard()+link('Kayıtlarım','reservations'),
+ ticket:()=>title('QR giriş kartı')+ticket(next())+link('Kayıtlarım','reservations'),
  reservations:()=>title('Rezervasyonlarım')+chips(['Aktif','Geçmiş','İptal'],filter,i=>{filter=i;render()})+(each(user.res.filter(r=>(r.status==='cancelled'?2:live(r)?0:1)===filter),ticket)||card('Bu bölümde kayıt bulunmuyor.'))+cta('Yeni rezervasyon','reserve'),
  session:()=>title('Aktif çalışma oturumu')+(current()?ticket(current())+'<h2 id="elapsed"></h2>':card('Açık çalışma oturumu yok.')+cta('Yer ayır','reserve'))
 })

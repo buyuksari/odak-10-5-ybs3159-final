@@ -513,18 +513,8 @@ aside.err{background:#b91c1c}
 .goal-copy h3{margin:2px 0;font-size:30px;line-height:1.05}
 .goal-copy b{color:var(--h);font-size:14px}
 
-/* Wi-Fi Card & QR Actions */
+/* QR Actions */
 .qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
-.wifi-card{border-radius:21px;padding:15px;margin:11px 0;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px var(--shine),var(--shadow)}
-.wifi-title{display:flex;align-items:center;gap:10px;color:var(--h)}
-.wifi-title>svg{width:24px;height:24px;color:var(--orange)}
-.wifi-title b{display:block;font-size:14px;color:var(--h)}
-.wifi-title small{margin:0}
-.wifi-pass{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;padding:9px 12px;border-radius:12px;background:var(--tint);border:1px solid var(--line)}
-.wifi-pass small{margin:0}
-.wifi-pass code{font:700 13px monospace;color:var(--h)}
-.wifi-qr{margin:6px 0 0}
-.wifi-qr .code>svg{width:168px;margin:10px auto 2px}
 
 /* Cafe Stepper, Loyalty & Ready Banner */
 .loyalty{border-radius:21px;padding:14px 16px;margin:10px 0;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px var(--shine),var(--shadow)}
@@ -675,5 +665,5 @@ section,label{min-width:0;overflow-wrap:anywhere}
  .hero.cover,.hero.large{height:240px}
  .cafe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .locks{grid-template-columns:repeat(8,minmax(0,1fr))}
- .phys-ticket,.wifi-card{max-width:480px;margin-inline:auto}
+ .phys-ticket{max-width:480px;margin-inline:auto}
 }

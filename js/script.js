@@ -308,7 +308,8 @@ if (anaIcerik) {
     kutu.style.removeProperty('--odak-ai-yukari');
     kutu.classList.remove('yol-ver');
     if (!kart.hidden) return;
-    const ogeler = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, label, .footer-alt p')]
+    const ogeler = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, label, .footer-alt p, '
+      + '.hero-slogan, .hero-medya-bilgisi, .hero-konsept, .hero-video-dugmesi')]
       .filter((oge) => !kutu.contains(oge))
       .map((oge) => oge.getBoundingClientRect())
       .filter((r) => r.width && r.height && r.height < 120);
@@ -339,5 +340,9 @@ if (anaIcerik) {
   new ResizeObserver(olc).observe(document.body);
   // Sonradan açılan düğmeler (ör. ana sayfa video denetimi) de hesaba katılır.
   new MutationObserver(olc).observe(anaIcerik, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  // Giriş animasyonu ve geç yüklenen yazı tipi öğeleri yerinden oynatır; yerleşim oturunca yeniden ölç.
+  anaIcerik.addEventListener('animationend', olc);
+  anaIcerik.addEventListener('transitionend', olc);
+  document.fonts?.ready.then(olc);
   olc();
 }

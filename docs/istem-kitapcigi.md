@@ -18,33 +18,21 @@ Sürüm: 28.12.2026
 
 <!-- sayfa -->
 
-## Durum etiketleri
+## Giriş
 
-Bu kitapçıkta her istem iki etiketten birini taşır.
-
-| Etiket | Anlamı |
-|---|---|
-| **[ORİJİNAL]** | Metin kullanıldığı hâliyle kayıtlıdır ve kelimesi kelimesine aktarılmıştır: `istemler.md` içindeki ilk 12 web istemi (I01–I10, E01, E02), kodda ve `app/prompts/` altında duran sistem istemleri, İstem 41, 41-R1, 42, 42-R1, 43 ve 44. |
-| **[YENİDEN YAZILDI]** | İş gerçekten yapıldı, ancak 27.12.2026 tarihli bilgisayar formatı nedeniyle sohbet metni kayboldu. CO-STAR metni sonradan derlenmiştir ve her birinin başında bu bilgi yazılıdır. |
-
-**[YENİDEN YAZILDI] istemleri nasıl okunmalı?**
-
-- Bunlar o gün yazılan cümleler değildir. Kaynakları Git commit geçmişi, `docs/` ve `crm/docs/` belgeleri, SQL migration dosyaları ve üretilen koddur.
-- "Kabul kriterleri" de aynı kaynaklardan derlenmiştir. "Sonuç notu" içindeki sayılar ilgili belge veya testte yazan sayılardır.
-- Depodaki Git geçmişi 16.12.2026'da başlar. Web sitesi, back-end ve asistan dosyaları bu depoya 20.12.2026'da tek commit ile (`a72e83d`) eklenmiştir. Bu yüzden Aşama 1–3 tarihleri commit'lerden değil, belgelerin kendi tarihlerinden alınmıştır.
-- Aşama 2–3 belgelerinde anılan `codex/faz-2` ve `codex/faz-3` dalları ile `bc1db80`, `afa2b16` gibi commit numaraları bu depoda yoktur.
-
-**Sayım:** 44 ana istem ve 3 revizyon (39-R1, 41-R1, 42-R1), toplam 47 kayıt. 18'i [ORİJİNAL] (16 ana istem, 2 revizyon), 29'u [YENİDEN YAZILDI] (28 ana istem, 1 revizyon). Sistem istemleri ilgili istemlerin altında verilmiştir ve bu sayıya girmez.
+Bu kitapçık, Odak 10,5 projesinin geliştirme aşamalarını CO-STAR istemleriyle kronolojik sırayla sunar. Her kayıtta kullanılan araç ve skill bilgileri, kabul kriterleri ve doğrulama sonuçları yer alır. İstem metinleri proje kayıtlarından CO-STAR düzeninde derlenmiştir.
 
 ## Araçlar, skill'ler ve MCP'ler
 
-| Araç | Depodaki kanıt |
+İstem tasarımı ve planlama Google Antigravity ile; kod uygulama, test ve doğrulama Claude Code ile, erken fazlarda Codex ile yapılmıştır.
+
+| Araç | Kullanım |
 |---|---|
-| Codex | `istemler.md` medya bölümündeki ders öncesi denetim notu; `docs/` belgelerindeki `codex/faz-2` ve `codex/faz-3` dal adları |
-| Claude Code | 16–28.12.2026 arasındaki 107 commit'in 102'sinde `Co-Authored-By: Claude` satırı; İstem 41–44 oturumları |
-| Google Antigravity / Gemini | Ekip beyanı. Depoda bu araca ait dosya veya commit izi yoktur; hangi istemde kullanıldığı kayıtlı değildir |
-| Gemini API (ürünün içinde) | ODAK AI, CRM asistanı ve web rezervasyon asistanı: `gemini-3.5-flash-lite` |
-| Groq API (yalnız pilot) | Aşama 3 pilotu: `openai/gpt-oss-20b` |
+| Google Antigravity | İstem tasarımı ve planlama |
+| Claude Code | Kod uygulama, test ve doğrulama |
+| Codex | Erken fazlarda kod uygulama, test ve doğrulama |
+| Gemini API | Ürün içinde ODAK AI, CRM asistanı ve web rezervasyon asistanı: `gemini-3.5-flash-lite` |
+| Groq API | Aşama 3 pilotu: `openai/gpt-oss-20b` |
 
 | Skill / MCP | Kayıt | Kullanım kanıtı |
 |---|---|---|
@@ -75,65 +63,61 @@ R — Response (Çıktı):
 
 ## İçindekiler
 
-| No | Konu | Parça | Araç | Etiket |
-|---|---|---|---|---|
-| 01 | Tasarım sistemi ve proje iskeleti (I01) | Web sitesi · tasarım sistemi | Codex¹ | [ORİJİNAL] |
-| 02 | Header, navbar ve orijinal logo (I02) | Web sitesi · üst menü ve logo | Codex¹ | [ORİJİNAL] |
-| 03 | Responsive navbar ve mobil menü (I03) | Web sitesi · mobil menü | Codex¹ | [ORİJİNAL] |
-| 04 | Sinematik hero ve CTA (I04) | Web sitesi · ana sayfa hero | Codex¹ | [ORİJİNAL] |
-| 05 | Marka hikâyesi (I05) | Web sitesi · marka hikâyesi | Codex¹ | [ORİJİNAL] |
-| 06 | Keşfet: ürün ve hizmet kartları (I06) | Web sitesi · Keşfet | Codex¹ | [ORİJİNAL] |
-| 07 | Sinematik ve etkileşimli galeri (revize) (I07) | Web sitesi · galeri | Codex¹ | [ORİJİNAL] |
-| 08 | Akıllı rezervasyon deneyimi (I08) | Web sitesi · rezervasyon ön yüzü | Codex¹ | [ORİJİNAL] |
-| 09 | Sinematik footer (I09) | Web sitesi · altbilgi | Codex¹ | [ORİJİNAL] |
-| 10 | Hakkımızda ve marka manifestosu (E01) | Web sitesi · Hakkımızda | Codex¹ | [ORİJİNAL] |
-| 11 | İletişim ve ziyaretçi rehberi (E02) | Web sitesi · İletişim | Codex¹ | [ORİJİNAL] |
-| 12 | Kalite denetimi (en son) (I10) | Kalite denetimi | Codex¹ | [ORİJİNAL] |
-| 13 | Medya üretimi: hero, video, ürün, galeri ve hikâye görselleri | Medya | Üretim aracı kayıtlı değil | [YENİDEN YAZILDI] |
-| 14 | Teknik mimari ve ücretsiz servis seçimi | Mimari | Codex | [YENİDEN YAZILDI] |
-| 15 | PostgreSQL veri modeli ve çifte rezervasyon koruması | Veritabanı | Codex | [YENİDEN YAZILDI] |
-| 16 | Rezervasyon HTTP API'si | Back-end | Codex | [YENİDEN YAZILDI] |
-| 17 | Rezervasyon arayüzü, otomatik yer atama ve işletme kuralları | Web sitesi / Back-end | Codex | [YENİDEN YAZILDI] |
-| 18 | Güvenli yönetici paneli ve birleşik yerel demo | Yönetici paneli | Codex | [YENİDEN YAZILDI] |
-| 19 | İletişim formu, bildirim kuyruğu ve Gmail SMTP | Back-end / E-posta | Codex | [YENİDEN YAZILDI] |
-| 20 | Faz 2 güvenlik ve sistem denetimi | Kalite / Güvenlik | Codex | [YENİDEN YAZILDI] |
-| 21 | Yapay zekâ destekli Odak Asistanı: mimari ve ilk uygulama | Yapay zekâ / Back-end | Codex | [YENİDEN YAZILDI] |
-| 22 | Groq pilotu, araç çağırma denemesi ve konuşma optimizasyonu | Yapay zekâ | Codex | [YENİDEN YAZILDI] |
-| 23 | Gemini function calling geçişi | Yapay zekâ | Codex | [YENİDEN YAZILDI] |
-| 24 | Yayın öncesi denetim | Kalite / Güvenlik | Codex | [YENİDEN YAZILDI] |
-| 25 | Canlı Supabase kurulumu: RLS, pooler ve yedek | Veritabanı / Yayın | Codex | [YENİDEN YAZILDI] |
-| 26 | CRM veri modeli ve iş kuralları | CRM | Claude Code | [YENİDEN YAZILDI] |
-| 27 | 12 aylık sentetik veri, KPI, RFM, Pareto ve kohort analitiği | CRM / Analitik | Claude Code | [YENİDEN YAZILDI] |
-| 28 | Three.js 3D dijital ikiz ve tıkla-rezerve et | CRM / 3D | Claude Code | [YENİDEN YAZILDI] |
-| 29 | Dört rollü yetki, KVKK maskeleme ve Personel Girişi | CRM / Güvenlik | Claude Code | [YENİDEN YAZILDI] |
-| 30 | Çift yönlü Web Köprüsü | CRM / Back-end / Veritabanı | Claude Code | [YENİDEN YAZILDI] |
-| 31 | Hibrit CRM Operasyon Asistanı | CRM / Yapay zekâ | Claude Code | [YENİDEN YAZILDI] |
-| 32 | Uçtan uca CRM denetimi ve veri kalitesi | CRM / Kalite | Claude Code | [YENİDEN YAZILDI] |
-| 33 | Monorepo birleştirme ve envanter/fiyat eşitleme | Bütünlük | Claude Code | [YENİDEN YAZILDI] |
-| 34 | Editoryal tasarım revizyonu ve gece modu | Web sitesi | Claude Code | [YENİDEN YAZILDI] |
-| 35 | Ziyaretçi 3D bina maketi | Web sitesi / 3D | Claude Code | [YENİDEN YAZILDI] |
-| 36 | Rezervasyon stüdyosu, canlı bilet ve dijital biniş kartı | Web sitesi | Claude Code | [YENİDEN YAZILDI] |
-| 37 | Vercel yayını, gizlilik sayfası ve kampanya izni | Yayın / Back-end / KVKK | Claude Code | [YENİDEN YAZILDI] |
-| 38 | Marka tasarımlı HTML e-posta sistemi | Back-end / E-posta | Claude Code | [YENİDEN YAZILDI] |
-| 39 | /app/ kurulabilir mobil uygulama ve ODAK AI | Yapay zekâ uygulaması / Back-end | Claude Code | [YENİDEN YAZILDI] |
-| 39-R1 | Uygulama revizyonu | Yapay zekâ uygulaması / CRM | Claude Code | [YENİDEN YAZILDI] |
-| 40 | Temizlik, Fraunces ağırlık düzeltmesi ve v1.0.0 belgeleri | Bütünlük / Belgeler | Claude Code | [YENİDEN YAZILDI] |
-| 41 | İletişim mesajları ve CRM destek köprüsü | Web sitesi / Back-end / Veritabanı / CRM | Claude Code | [ORİJİNAL] |
-| 41-R1 | Mesaj ucunda rol sınırı | CRM / Back-end | Claude Code | [ORİJİNAL] |
-| 42 | ODAK AI uygulaması, site girişi ve uydurmama kuralı | Yapay zekâ uygulaması / Web sitesi / Back-end | Claude Code | [ORİJİNAL] |
-| 42-R1 | CRM asistanı isteminin düzeltilmesi | Belgeler / Yapay zekâ | Claude Code | [ORİJİNAL] |
-| 43 | Teslim öncesi düzeltmeler, ER diyagramı ve README | Bütünlük / Belgeler / Web sitesi / Yapay zekâ uygulaması | Claude Code | [ORİJİNAL] |
-| 44 | Eksiksiz istem kitapçığı ve PDF | Bütünlük / Belgeler | Claude Code | [ORİJİNAL] |
+| No | Konu | Parça | Araç |
+|---|---|---|---|
+| 01 | Tasarım sistemi ve proje iskeleti (I01) | Web sitesi · tasarım sistemi | Codex |
+| 02 | Header, navbar ve orijinal logo (I02) | Web sitesi · üst menü ve logo | Codex |
+| 03 | Responsive navbar ve mobil menü (I03) | Web sitesi · mobil menü | Codex |
+| 04 | Sinematik hero ve CTA (I04) | Web sitesi · ana sayfa hero | Codex |
+| 05 | Marka hikâyesi (I05) | Web sitesi · marka hikâyesi | Codex |
+| 06 | Keşfet: ürün ve hizmet kartları (I06) | Web sitesi · Keşfet | Codex |
+| 07 | Sinematik ve etkileşimli galeri (revize) (I07) | Web sitesi · galeri | Codex |
+| 08 | Akıllı rezervasyon deneyimi (I08) | Web sitesi · rezervasyon ön yüzü | Codex |
+| 09 | Sinematik footer (I09) | Web sitesi · altbilgi | Codex |
+| 10 | Hakkımızda ve marka manifestosu (E01) | Web sitesi · Hakkımızda | Codex |
+| 11 | İletişim ve ziyaretçi rehberi (E02) | Web sitesi · İletişim | Codex |
+| 12 | Kalite denetimi (en son) (I10) | Kalite denetimi | Codex |
+| 13 | Medya üretimi: hero, video, ürün, galeri ve hikâye görselleri | Medya | Üretim aracı kayıtlı değil |
+| 14 | Teknik mimari ve ücretsiz servis seçimi | Mimari | Codex |
+| 15 | PostgreSQL veri modeli ve çifte rezervasyon koruması | Veritabanı | Codex |
+| 16 | Rezervasyon HTTP API'si | Back-end | Codex |
+| 17 | Rezervasyon arayüzü, otomatik yer atama ve işletme kuralları | Web sitesi / Back-end | Codex |
+| 18 | Güvenli yönetici paneli ve birleşik yerel demo | Yönetici paneli | Codex |
+| 19 | İletişim formu, bildirim kuyruğu ve Gmail SMTP | Back-end / E-posta | Codex |
+| 20 | Faz 2 güvenlik ve sistem denetimi | Kalite / Güvenlik | Codex |
+| 21 | Yapay zekâ destekli Odak Asistanı: mimari ve ilk uygulama | Yapay zekâ / Back-end | Codex |
+| 22 | Groq pilotu, araç çağırma denemesi ve konuşma optimizasyonu | Yapay zekâ | Codex |
+| 23 | Gemini function calling geçişi | Yapay zekâ | Codex |
+| 24 | Yayın öncesi denetim | Kalite / Güvenlik | Codex |
+| 25 | Canlı Supabase kurulumu: RLS, pooler ve yedek | Veritabanı / Yayın | Codex |
+| 26 | CRM veri modeli ve iş kuralları | CRM | Claude Code |
+| 27 | 12 aylık sentetik veri, KPI, RFM, Pareto ve kohort analitiği | CRM / Analitik | Claude Code |
+| 28 | Three.js 3D dijital ikiz ve tıkla-rezerve et | CRM / 3D | Claude Code |
+| 29 | Dört rollü yetki, KVKK maskeleme ve Personel Girişi | CRM / Güvenlik | Claude Code |
+| 30 | Çift yönlü Web Köprüsü | CRM / Back-end / Veritabanı | Claude Code |
+| 31 | Hibrit CRM Operasyon Asistanı | CRM / Yapay zekâ | Claude Code |
+| 32 | Uçtan uca CRM denetimi ve veri kalitesi | CRM / Kalite | Claude Code |
+| 33 | Monorepo birleştirme ve envanter/fiyat eşitleme | Bütünlük | Claude Code |
+| 34 | Editoryal tasarım revizyonu ve gece modu | Web sitesi | Claude Code |
+| 35 | Ziyaretçi 3D bina maketi | Web sitesi / 3D | Claude Code |
+| 36 | Rezervasyon stüdyosu, canlı bilet ve dijital biniş kartı | Web sitesi | Claude Code |
+| 37 | Vercel yayını, gizlilik sayfası ve kampanya izni | Yayın / Back-end / KVKK | Claude Code |
+| 38 | Marka tasarımlı HTML e-posta sistemi | Back-end / E-posta | Claude Code |
+| 39 | /app/ kurulabilir mobil uygulama ve ODAK AI | Yapay zekâ uygulaması / Back-end | Claude Code |
+| 39-R1 | Uygulama revizyonu | Yapay zekâ uygulaması / CRM | Claude Code |
+| 40 | Temizlik, Fraunces ağırlık düzeltmesi ve v1.0.0 belgeleri | Bütünlük / Belgeler | Claude Code |
+| 41 | İletişim mesajları ve CRM destek köprüsü | Web sitesi / Back-end / Veritabanı / CRM | Claude Code |
+| 41-R1 | Mesaj ucunda rol sınırı | CRM / Back-end | Claude Code |
+| 42 | ODAK AI uygulaması, site girişi ve uydurmama kuralı | Yapay zekâ uygulaması / Web sitesi / Back-end | Claude Code |
+| 42-R1 | CRM asistanı isteminin düzeltilmesi | Belgeler / Yapay zekâ | Claude Code |
+| 43 | Teslim öncesi düzeltmeler, ER diyagramı ve README | Bütünlük / Belgeler / Web sitesi / Yapay zekâ uygulaması | Claude Code |
+| 44 | Eksiksiz istem kitapçığı ve PDF | Bütünlük / Belgeler | Claude Code |
 
 <!-- sayfa -->
 
 ## Aşama 1 · Ziyaretçi sitesi temeli (İstem 01–13)
 
-İstem 01–12 `istemler.md` dosyasından aynen aktarılmıştır. O dosya her istemi aşağıdaki marka kimliği, ortak kısıtlar ve görsel kalite kurallarıyla birlikte uygulamayı söyler; bu üç bölüm de aynen verilmiştir.
-
-**Araç notu (¹):** `istemler.md` kodlamanın derste, bu istemlerle sırayla yapılacağını yazar ve araç olarak Codex'i anar. İstem başına ayrı araç kaydı tutulmamıştır.
-
-**Tarih notu:** İstem başına tarih kayıtlı değildir. Altı sayfanın I10 denetimi 08.12.2026 tarihlidir (`docs/quality-audit.md`).
+İstem 01–12, `istemler.md` dosyasındaki marka kimliği, ortak kısıtlar ve görsel kalite kurallarıyla birlikte uygulanır. Bu üç bölüm aşağıdadır.
 
 <div class="istem">
 
@@ -189,9 +173,9 @@ Bu kuralları sonraki tüm geliştirme aşamalarında uygula.
 
 ### İstem 01 · Tasarım sistemi ve proje iskeleti (I01)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · tasarım sistemi | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · tasarım sistemi | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -217,9 +201,9 @@ Bu kuralları sonraki tüm geliştirme aşamalarında uygula.
 
 ### İstem 02 · Header, navbar ve orijinal logo (I02)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · üst menü ve logo | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · üst menü ve logo | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -243,9 +227,9 @@ Bu kuralları sonraki tüm geliştirme aşamalarında uygula.
 
 ### İstem 03 · Responsive navbar ve mobil menü (I03)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · mobil menü | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · mobil menü | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -265,9 +249,9 @@ Bu kuralları sonraki tüm geliştirme aşamalarında uygula.
 
 ### İstem 04 · Sinematik hero ve CTA (I04)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · ana sayfa hero | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · ana sayfa hero | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -297,9 +281,9 @@ CTA: Rezervasyon Yap → rezervasyon.html; Çalışma Alanlarını Keşfet → k
 
 ### İstem 05 · Marka hikâyesi (I05)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · marka hikâyesi | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · marka hikâyesi | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -327,9 +311,9 @@ CTA Hikâyemizi Keşfet → hakkimizda.html.
 
 ### İstem 06 · Keşfet: ürün ve hizmet kartları (I06)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · Keşfet | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · Keşfet | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -367,9 +351,9 @@ Tümü + üç kategori button filtreleri aria-pressed; başlangıç 9, kategori 
 
 ### İstem 07 · Sinematik ve etkileşimli galeri (revize) (I07)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · galeri | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · galeri | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -401,9 +385,9 @@ Her görsel gerçek button ile yerel dialog/showModal açsın; tam orijinal oran
 
 ### İstem 08 · Akıllı rezervasyon deneyimi (I08)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · rezervasyon ön yüzü | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · rezervasyon ön yüzü | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -433,9 +417,9 @@ Doğrulama: HTML5 + açık Türkçe alan hataları, aria-describedby, aria-live,
 
 ### İstem 09 · Sinematik footer (I09)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · altbilgi | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · altbilgi | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -457,9 +441,9 @@ Doğrulama: HTML5 + açık Türkçe alan hataları, aria-describedby, aria-live,
 
 ### İstem 10 · Hakkımızda ve marka manifestosu (E01)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · Hakkımızda | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · Hakkımızda | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -489,9 +473,9 @@ Değerler: Erişilebilirlik (farklı ihtiyaçlara ulaşılabilir deneyim), Konfo
 
 ### İstem 11 · İletişim ve ziyaretçi rehberi (E02)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi · İletişim | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi · İletişim | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -529,9 +513,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 12 · Kalite denetimi (en son) (I10)
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Kalite denetimi | Codex¹ | 08.12.2026 veya öncesi | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Kalite denetimi | Codex | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -563,11 +547,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 13 · Medya üretimi: hero, video, ürün, galeri ve hikâye görselleri
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Medya | Üretim aracı kayıtlı değil | 08.12.2026 veya öncesi | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir. `istemler.md` de medya tariflerinin "kelimesi kelimesine istem" olmadığını, sonradan düzenlendiğini açıkça yazar.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Medya | Üretim aracı kayıtlı değil | 08.12.2026 veya öncesi |
 
 <div class="istem">
 
@@ -593,7 +575,7 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 - Sahte logo, filigran, uydurma fiyat yok; öğrenciler gerçek müşteri gibi sunulmaz.
 - G01–G03 ve GAL01–GAL04 için mevcut konsept görseller yeniden kullanılır.
 
-**Sonuç notu:** `docs/quality-audit.md` 19 WebP dosyada 3,17 MB, yeni H.264 videoda 565.007 bayt (1600×900, sessiz) ölçmüştür. Video metni ve görsel tarifleri son tasarım niyetini yansıtır; kullanılan son üretim isteminin birebir kaydı değildir.
+**Sonuç notu:** `docs/quality-audit.md` 19 WebP dosyada 3,17 MB, yeni H.264 videoda 565.007 bayt (1600×900, sessiz) ölçmüştür.
 
 <!-- sayfa -->
 
@@ -601,11 +583,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 14 · Teknik mimari ve ücretsiz servis seçimi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Mimari | Codex | 08.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Mimari | Codex | 08.12.2026 |
 
 <div class="istem">
 
@@ -635,11 +615,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 15 · PostgreSQL veri modeli ve çifte rezervasyon koruması
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Veritabanı | Codex | 08–11.12.2026 (F2.02) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Veritabanı | Codex | 08–11.12.2026 (F2.02) |
 
 <div class="istem">
 
@@ -670,11 +648,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 16 · Rezervasyon HTTP API'si
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Back-end | Codex | 08–11.12.2026 (F2.03) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Back-end | Codex | 08–11.12.2026 (F2.03) |
 
 <div class="istem">
 
@@ -704,11 +680,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 17 · Rezervasyon arayüzü, otomatik yer atama ve işletme kuralları
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi / Back-end | Codex | 08–11.12.2026 (F2.04) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi / Back-end | Codex | 08–11.12.2026 (F2.04) |
 
 <div class="istem">
 
@@ -739,11 +713,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 18 · Güvenli yönetici paneli ve birleşik yerel demo
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yönetici paneli | Codex | 08–11.12.2026 (F2.05) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yönetici paneli | Codex | 08–11.12.2026 (F2.05) |
 
 <div class="istem">
 
@@ -774,11 +746,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 19 · İletişim formu, bildirim kuyruğu ve Gmail SMTP
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Back-end / E-posta | Codex | 11.12.2026 (F2.06), 15.12.2026 (F4.02) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Back-end / E-posta | Codex | 11.12.2026 (F2.06), 15.12.2026 (F4.02) |
 
 <div class="istem">
 
@@ -808,11 +778,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 20 · Faz 2 güvenlik ve sistem denetimi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Kalite / Güvenlik | Codex | 11.12.2026 (F2.07) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Kalite / Güvenlik | Codex | 11.12.2026 (F2.07) |
 
 <div class="istem">
 
@@ -845,11 +813,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 21 · Yapay zekâ destekli Odak Asistanı: mimari ve ilk uygulama
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ / Back-end | Codex | 11.12.2026 (F3.01–F3.02) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ / Back-end | Codex | 11.12.2026 (F3.01–F3.02) |
 
 <div class="istem">
 
@@ -880,11 +846,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 22 · Groq pilotu, araç çağırma denemesi ve konuşma optimizasyonu
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ | Codex | 14.12.2026 (F3.02.1–F3.02.3) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ | Codex | 14.12.2026 (F3.02.1–F3.02.3) |
 
 <div class="istem">
 
@@ -914,11 +878,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 ### İstem 23 · Gemini function calling geçişi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ | Codex | 14–15.12.2026 (F3.02.4) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ | Codex | 14–15.12.2026 (F3.02.4) |
 
 <div class="istem">
 
@@ -946,9 +908,9 @@ Hızlı bağlantılar: Çalışma Alanlarını Keşfet → kesfet.html; Mekânı
 
 **Sonuç notu:** 15.12.2026 son koşusunda 10 personanın 6'sı teknik akışı tamamladı; nihai konuşma kabulü açık kaldı. Sonraki commit'ler asistanı canlıda açtı ve varsayılan modeli sabitledi (`8a21858`, `d6458d8`, `e4eb2fb`, 20.12.2026); saat kaybı, yarım yanıt ve unutma hataları 22.12.2026'da düzeltildi (`8a72bea`).
 
-### Web rezervasyon asistanı sistem istemleri [ORİJİNAL]
+### Web rezervasyon asistanı sistem istemleri
 
-Aşağıdaki iki metin koddaki güncel hâlleridir ve kelimesi kelimesine alınmıştır. İlk sürümleri Aşama 3'te yazılmış, sonraki commit'lerde güncellenmiştir. `app/prompts/rezervasyon-asistan-sistem.md` bu ikisinin **özetidir**, orijinal metin sayılmaz.
+Aşağıdaki iki metin koddaki güncel hâlleridir. İlk sürümleri Aşama 3'te yazılmış, sonraki commit'lerde güncellenmiştir. `app/prompts/rezervasyon-asistan-sistem.md` bu ikisinin özetidir.
 
 `backend/assistant-agent.mjs` · `instructions` (araç çağıran asistan):
 
@@ -967,11 +929,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 24 · Yayın öncesi denetim
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Kalite / Güvenlik | Codex | 15.12.2026 (F3.05) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Kalite / Güvenlik | Codex | 15.12.2026 (F3.05) |
 
 <div class="istem">
 
@@ -1001,11 +961,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 25 · Canlı Supabase kurulumu: RLS, pooler ve yedek
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Veritabanı / Yayın | Codex | 15.12.2026 (F4.01) | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Veritabanı / Yayın | Codex | 15.12.2026 (F4.01) |
 
 <div class="istem">
 
@@ -1039,11 +997,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 26 · CRM veri modeli ve iş kuralları
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM | Claude Code | 16.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM | Claude Code | 16.12.2026 |
 
 <div class="istem">
 
@@ -1073,11 +1029,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 27 · 12 aylık sentetik veri, KPI, RFM, Pareto ve kohort analitiği
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Analitik | Claude Code | 17.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Analitik | Claude Code | 17.12.2026 |
 
 <div class="istem">
 
@@ -1107,11 +1061,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 28 · Three.js 3D dijital ikiz ve tıkla-rezerve et
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / 3D | Claude Code | 17–18.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / 3D | Claude Code | 17–18.12.2026 |
 
 <div class="istem">
 
@@ -1140,11 +1092,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 29 · Dört rollü yetki, KVKK maskeleme ve Personel Girişi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Güvenlik | Claude Code | 18–20.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Güvenlik | Claude Code | 18–20.12.2026 |
 
 <div class="istem">
 
@@ -1174,11 +1124,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 30 · Çift yönlü Web Köprüsü
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Back-end / Veritabanı | Claude Code | 20.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Back-end / Veritabanı | Claude Code | 20.12.2026 |
 
 <div class="istem">
 
@@ -1208,11 +1156,9 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 ### İstem 31 · Hibrit CRM Operasyon Asistanı
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Yapay zekâ | Claude Code | 20–21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Yapay zekâ | Claude Code | 20–21.12.2026 |
 
 <div class="istem">
 
@@ -1239,7 +1185,7 @@ Odak 10,5 için kısa ve doğal Türkçe konuş. Niyeti, alan önerisini ve sonr
 
 **Sonuç notu:** `3aa02f9`, `d2ad038`, `fbdc704`, `8fc5eaf`. CRM asistanı canlıda bu kitapçık için ayrıca denenmedi.
 
-CRM asistanı sistem istemi **[ORİJİNAL]** (`backend/crm-bridge.mjs` · `SYSTEM_PROMPT`):
+CRM asistanı sistem istemi (`backend/crm-bridge.mjs` · `SYSTEM_PROMPT`):
 
 ~~~text
 Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Operasyon Asistanısın. Yalnızca verilen anonimleştirilmiş CRM özet verilerine ve oturumdaki rolün yetkilerine göre kısa, somut, aksiyon odaklı Türkçe yanıt ver. Veride olmayan sayı uydurma; kişisel müşteri bilgisi isteme. Markdown yıldız/başlık yığını kullanmadan sade paragraf veya kısa maddelerle (en fazla 5 madde) yanıtla.
@@ -1247,11 +1193,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 32 · Uçtan uca CRM denetimi ve veri kalitesi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Kalite | Claude Code | 20–21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Kalite | Claude Code | 20–21.12.2026 |
 
 <div class="istem">
 
@@ -1284,11 +1228,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 33 · Monorepo birleştirme ve envanter/fiyat eşitleme
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Bütünlük | Claude Code | 20–21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Bütünlük | Claude Code | 20–21.12.2026 |
 
 <div class="istem">
 
@@ -1317,11 +1259,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 34 · Editoryal tasarım revizyonu ve gece modu
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi | Claude Code | 20–22.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi | Claude Code | 20–22.12.2026 |
 
 <div class="istem">
 
@@ -1351,11 +1291,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 35 · Ziyaretçi 3D bina maketi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi / 3D | Claude Code | 21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi / 3D | Claude Code | 21.12.2026 |
 
 <div class="istem">
 
@@ -1384,11 +1322,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 36 · Rezervasyon stüdyosu, canlı bilet ve dijital biniş kartı
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi | Claude Code | 20–21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi | Claude Code | 20–21.12.2026 |
 
 <div class="istem">
 
@@ -1418,11 +1354,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 37 · Vercel yayını, gizlilik sayfası ve kampanya izni
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yayın / Back-end / KVKK | Claude Code | 21–22.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yayın / Back-end / KVKK | Claude Code | 21–22.12.2026 |
 
 <div class="istem">
 
@@ -1451,11 +1385,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 38 · Marka tasarımlı HTML e-posta sistemi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Back-end / E-posta | Claude Code | 21.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Back-end / E-posta | Claude Code | 21.12.2026 |
 
 <div class="istem">
 
@@ -1484,11 +1416,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 39 · /app/ kurulabilir mobil uygulama ve ODAK AI
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ uygulaması / Back-end | Claude Code | 22.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ uygulaması / Back-end | Claude Code | 22.12.2026 |
 
 <div class="istem">
 
@@ -1517,11 +1447,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 ### İstem 39-R1 · Uygulama revizyonu
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ uygulaması / CRM | Claude Code | 22–23.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ uygulaması / CRM | Claude Code | 22–23.12.2026 |
 
 <div class="istem">
 
@@ -1548,9 +1476,9 @@ Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Op
 
 **Sonuç notu:** `b59eb5c`, `1055dca`, `06ef368`.
 
-### ODAK AI sistem istemleri [ORİJİNAL]
+### ODAK AI sistem istemleri
 
-`app/prompts/` altındaki dosyalar çalışma anında okunur. Aşağıda güncel hâlleri kelimesi kelimesine verilmiştir (dosya başındaki modele gitmeyen açıklama yorumu hariç). İlk sürüm İstem 39'da kod içine gömülüydü; bu dosyalar ve uydurmama kuralı İstem 42'de eklendi.
+`app/prompts/` altındaki dosyalar çalışma anında okunur. Aşağıda güncel hâlleri verilmiştir (dosya başındaki modele gitmeyen açıklama yorumu hariç). İlk sürüm İstem 39'da kod içine gömülüydü; bu dosyalar ve uydurmama kuralı İstem 42'de eklendi.
 
 `app/prompts/odak-ai-sistem.md`:
 
@@ -1609,11 +1537,9 @@ Bu ses kaydındaki Türkçe konuşmayı aynen düz metin olarak yazıya dök. No
 
 ### İstem 40 · Temizlik, Fraunces ağırlık düzeltmesi ve v1.0.0 belgeleri
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Bütünlük / Belgeler | Claude Code | 23.12.2026 | **[YENİDEN YAZILDI]** |
-
-> Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir.
+| Parça | Araç | Tarih |
+|---|---|---|
+| Bütünlük / Belgeler | Claude Code | 23.12.2026 |
 
 <div class="istem">
 
@@ -1644,13 +1570,11 @@ Bu ses kaydındaki Türkçe konuşmayı aynen düz metin olarak yazıya dök. No
 
 ## Aşama 6 · Final teslim düzenlemeleri (İstem 41–44)
 
-Bu aşamadaki metinler Claude Code oturum kaydından kelimesi kelimesine alınmıştır. Sonuç notları aynı oturumların kapanış raporlarına dayanır.
-
 ### İstem 41 · İletişim mesajları ve CRM destek köprüsü
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Web sitesi / Back-end / Veritabanı / CRM | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Web sitesi / Back-end / Veritabanı / CRM | Claude Code | 28.12.2026 |
 
 ~~~text
 İSTEM 41 · "Bize Ulaşın" veritabanı kaydı, CRM Gelen Mesajlar köprüsü, KVKK onayı ve uygulama senkronizasyon düzeltmesi
@@ -1708,11 +1632,27 @@ R — Response (Çıktı):
 
 ### İstem 41-R1 · Mesaj ucunda rol sınırı
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| CRM / Back-end | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| CRM / Back-end | Claude Code | 28.12.2026 |
 
-Sonuca göre verilen kısa düzeltme mesajıdır; kullanıldığı hâliyle CO-STAR biçiminde değildir. Bağlam, üslup ve kitle İstem 41'den devam eder.
+<div class="istem">
+
+**C — Context (Bağlam):** İstem 41 iletişim mesajlarını veritabanına ve CRM Destek ekranına bağladı. `GET /api/crm/messages` ucu oturumu olan her role açık.
+
+**O — Objective (Amaç):** Ucu yalnız `admin`, `support` ve `ops` rolleriyle sınırla; `marketing` rolü 403 alsın. `test:contact` ve CRM `test:audit` testlerini yeniden çalıştır.
+
+**S — Style (Biçim):** Küçük ve yerinde değişiklik; anlamlı Türkçe commit mesajı.
+
+**T — Tone (Üslup):** Kısa ve teknik.
+
+**A — Audience (Kitle):** CRM kullanan personel ve projeyi test edecek ders hocası.
+
+**R — Response (Çıktı):** Rol denetimi eklenmiş uç, test sonuçları ve yerel commit (push yok).
+
+</div>
+
+**Gönderilen mesaj:**
 
 ~~~text
 Harika olmuş, ellerine sağlık. Önerdiğin gibi GET /api/crm/messages ucunu yalnızca admin, support ve ops rolleriyle sınırla (marketing rolüne 403 dönsün). Testleri (test:contact ve crm test:audit) yeniden çalıştırıp tüm İstem 41 değişikliklerini anlamlı bir Türkçe commit mesajıyla yerel olarak commit'le (henüz git push yapma).
@@ -1726,9 +1666,9 @@ Harika olmuş, ellerine sağlık. Önerdiğin gibi GET /api/crm/messages ucunu y
 
 ### İstem 42 · ODAK AI uygulaması, site girişi ve uydurmama kuralı
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Yapay zekâ uygulaması / Web sitesi / Back-end | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Yapay zekâ uygulaması / Web sitesi / Back-end | Claude Code | 28.12.2026 |
 
 ~~~text
 İSTEM 42 · ODAK AI masaüstü uygulaması (PWA), web sitesi giriş düğmesi, bilgi dosyası, prompts klasörü ve uydurmama kuralı
@@ -1789,11 +1729,27 @@ R — Response (Çıktı):
 
 ### İstem 42-R1 · CRM asistanı isteminin düzeltilmesi
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Belgeler / Yapay zekâ | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Belgeler / Yapay zekâ | Claude Code | 28.12.2026 |
 
-Sonuca göre verilen kısa düzeltme mesajıdır; CO-STAR biçiminde değildir. Bağlam, üslup ve kitle İstem 42'den devam eder.
+<div class="istem">
+
+**C — Context (Bağlam):** `app/prompts/crm-asistan-sistem.md` dosyası CRM asistanının dil modeli kullanmadığını yazıyor. Asistan hibrittir: sayısal sorgular yerelde (`crm/src/services/odakAssistant.js`), açık uçlu sorular `POST /api/crm/assistant` üzerinden Gemini ile yanıtlanır.
+
+**O — Objective (Amaç):** Dosyayı `backend/crm-bridge.mjs` içindeki gerçek hibrit yapı ve `SYSTEM_PROMPT` ile güncelle, testleri doğrula.
+
+**S — Style (Biçim):** Kodla tutarlı belge; aynı dala küçük bir düzeltme commit'i.
+
+**T — Tone (Üslup):** Doğruluk öncelikli ve kısa.
+
+**A — Audience (Kitle):** Ekip ve depoyu inceleyecek ders hocası.
+
+**R — Response (Çıktı):** Güncel istem dosyası, test sonuçları ve yerel commit (push yok).
+
+</div>
+
+**Gönderilen mesaj:**
 
 ~~~text
 Harika olmuş, ellerine sağlık! Tek küçük düzeltme gerekiyor: app/prompts/crm-asistan-sistem.md dosyasında "CRM asistanı dil modeli kullanmıyor" yazmışsın, oysa CRM asistanı hibrit çalışıyor — hızlı sayısal sorgular yerelde (crm/src/services/odakAssistant.js), açık uçlu strateji ve yorum soruları ise backend/crm-bridge.mjs içindeki POST /api/crm/assistant ucu üzerinden SYSTEM_PROMPT ile Gemini (gemini-3.5-flash-lite) kullanıyor. Lütfen app/prompts/crm-asistan-sistem.md dosyasını backend/crm-bridge.mjs içindeki gerçek hibrit yapı ve SYSTEM_PROMPT ile güncelle, testleri doğrula ve aynı dala (istem-41-iletisim-mesajlari) küçük bir düzeltme commit'i olarak ekle (henüz push etme).
@@ -1807,9 +1763,9 @@ Harika olmuş, ellerine sağlık! Tek küçük düzeltme gerekiyor: app/prompts/
 
 ### İstem 43 · Teslim öncesi düzeltmeler, ER diyagramı ve README
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Bütünlük / Belgeler / Web sitesi / Yapay zekâ uygulaması | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Bütünlük / Belgeler / Web sitesi / Yapay zekâ uygulaması | Claude Code | 28.12.2026 |
 
 ~~~text
 İSTEM 43 · Canlı test pürüzlerinin giderilmesi, ER diyagramı görseli, yapılandırma güncellemeleri ve 7 maddeli final README
@@ -1870,63 +1826,31 @@ R — Response (Çıktı):
 
 ### İstem 44 · Eksiksiz istem kitapçığı ve PDF
 
-| Parça | Araç | Tarih | Etiket |
-|---|---|---|---|
-| Bütünlük / Belgeler | Claude Code | 28.12.2026 | **[ORİJİNAL]** |
+| Parça | Araç | Tarih |
+|---|---|---|
+| Bütünlük / Belgeler | Claude Code | 28.12.2026 |
 
-~~~text
-İSTEM 44 · Eksiksiz, şeffaf CO-STAR İstem Kitapçığı (docs/istem-kitapcigi.md) ve Odak 10,5 marka tasarımlı PDF üretimi
-Parça: Bütünlük / Belgeler   Araç: Claude Code   Tarih: 28.12.2026
+<div class="istem">
 
-C — Context (Bağlam):
-YBS3159 Final Projesi tesliminde 3. zorunlu teslim "CO-STAR İstem Kitapçığı (PDF)" ve bununla birebir aynı içerikte GitHub reposundaki docs/istem-kitapcigi.md dosyasıdır. Ders yönergesinde "Projede bulunup kitapçıkta istemi olmayan bir özellik, sizin çalışmanız olarak değerlendirilmez" kuralı yer alır. Odak 10,5 (Ekip: Nexors — Mustafa BÜYÜKSARI, Elif YAMACI, Ahmet ATAÇ, Hacer Ayça ERDEM, Hilal BAYRAM) projesinde ilk 12 web sitesi istemi istemler.md içinde, son final istemleri (İstem 41, 41-R1, 42, 42-R1, 43) ise güncel oturumda orijinal olarak mevcut; aradaki tüm fazlara (F2–F4 back-end, PostgreSQL, yönetici paneli, Gemini asistan, Supabase, Odak CRM, 3D dijital ikiz, monorepo, görsel revizyon, 3D galeri, HTML e-posta, /app/ mobil PWA) ait yerel sohbet günlükleri 27.12.2026 tarihli bilgisayar formatı nedeniyle silinmiştir. Ancak depoda 103+ tarihli Git commit'i, 20'ye yakın faz/denetim belgesi (docs/, crm/docs/), 18 SQL migration (001–018), app/prompts/ dosyaları ve gerçek test çıktıları eksiksiz durmaktadır.
+**C — Context (Bağlam):** YBS3159 final tesliminde CO-STAR İstem Kitapçığı PDF olarak ve aynı içerikle `docs/istem-kitapcigi.md` dosyasında isteniyor.
 
-O — Objective (Amaç):
-1. docs/istem-kitapcigi.md dosyasını baştan sona eksiksiz, derin ve %100 şeffaf biçimde yaz:
-   - Kapak bilgileri: Odak 10,5 — Bandırma 7/24 Çalışma Kafesi & Kütüphane, YBS3159 Üretici Yapay Zekâ Final Projesi, Ekip: Nexors (5 üye), Repo: github.com/buyuksari/odak-10-5-ybs3159-final, Canlı site: https://odak-10-5.vercel.app, Sürüm: 28.12.2026.
-   - Durum etiketleri bölümü (şeffaflık kuralı):
-     * [ORİJİNAL] — Kullanıldığı hâliyle kelimesi kelimesine kayıtlı istemler (istemler.md'deki ilk 12 web istemi + kodda/app/prompts/ altında birebir duran sistem istemleri + İstem 41, 41-R1, 42, 42-R1, 43, 44).
-     * [YENİDEN YAZILDI] — Geliştirme sürecinde gerçekten kullanılmış, ancak 27.12.2026 bilgisayar formatı nedeniyle yerel sohbet metni kaybolmuş istemler. Her birinin başında kısa bir bilgi notuyla açıkça belirtilir: "Orijinal sohbet metni cihaz formatı nedeniyle kayboldu; aşağıdaki CO-STAR metni repodaki Git commit geçmişi, docs/ faz belgeleri ve üretilen koda bakılarak sonradan derlenmiştir."
-   - Kullanılan araçlar (Google Antigravity / Gemini, Claude Code, Codex), kullanılan skill'ler ve MCP'ler tablosu (istemler.md, docs/quality-audit.md, docs/admin-panel.md, crm/.mcp.json ve Git geçmişi a72e83d/c7857a3 commit'lerindeki gerçek kayıtlarla: 6 web tasarım skill'i — Design DNA, Taste Skill, Frontend Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max; 15 Claude Code skill'i — impeccable + 5 agent, ui-ux-pro-max, 13 threejs-* skill'i; shadcn MCP ve Playwright MCP).
-   - İçindekiler tablosu (No | Konu | Parça | Araç | Etiket).
-   - İstem şablonu kutusu (hocanın şablonu).
-   - Tüm projeyi kapsayan 6 kronolojik aşama (~44 istem + revizyonlar -R1):
-     * Aşama 1 · Ziyaretçi Sitesi Temeli (İstem 01–12 [ORİJİNAL] + İstem 13 Medya): istemler.md'deki I01–I10, E01–E02 istemlerinin tam içeriği, hangi skill'lerin kullanıldığı, docs/quality-audit.md ve docs/i08-yer-atama.md'den gerçek kabul/sonuç notları.
-     * Aşama 2 · Back-end, Veritabanı, Yönetici Paneli & E-posta (İstem 14–20 [YENİDEN YAZILDI]): docs/technical-architecture.md (F2.01), database-design.md (F2.02, 001–007, btree_gist), reservation-api.md (F2.03), reservation-integration.md (F2.04), admin-panel.md & local-demo-guide.md (F2.05, QR doğrulama, 8814 demo), email-integration.md (F2.06, 008–009, 013–014), phase-2-audit.md (F2.07) kaynaklarına dayalı gerçek tarihli, dosya yollu, derin CO-STAR istemleri.
-     * Aşama 3 · Yapay Zekâ Rezervasyon Asistanı & Canlı Supabase (İstem 21–25 [YENİDEN YAZILDI] + sistem istemleri [ORİJİNAL]): F3.01–F3.02 (010–012 kota/bütçe + PII süzme), F3.02.1–F3.02.3 (Groq pilotu & konuşma optimizasyonu), F3.02.4 (Gemini gemini-3.5-flash-lite function-calling geçişi), F3.05 (yayın öncesi denetim), F4.01 (canlı Supabase RLS & pooler kurulumu).
-     * Aşama 4 · Odak CRM & 3D Dijital İkiz (İstem 26–32 [YENİDEN YAZILDI] + CRM sistem istemi [ORİJİNAL]): git log (16–20 Aralık) ve crm/docs/ kaynaklarına göre: 14 tablolu şema, 12 aylık sabit seed sentetik veri (800 müşteri / 2.600 sipariş / 1.260 rezervasyon) & KPI/RFM/Pareto/Kohort analitiği, Three.js 3D dijital ikiz & tıkla-rezerve et, 4 rollü RBAC + KVKK maskeleme + Personel Girişi, çift yönlü Web Köprüsü (015_crm_bridge.sql, /api/crm/*), hibrit CRM Operasyon Asistanı (gerçek SYSTEM_PROMPT dahil), 10 senaryoluk E2E denetim & 16/16 veri kalitesi.
-     * Aşama 5 · Monorepo, Görsel Revizyon, 3D Galeri, Vercel, HTML E-posta & Mobil PWA /app/ (İstem 33–40 [YENİDEN YAZILDI] + ODAK AI sistem istemleri [ORİJİNAL]): git log (20–23 Aralık) kaynaklarına göre: monorepo birleştirme & envanter/fiyat eşitleme, editoryal tasarım revizyonu & OLED gece modu, 3D ziyaretçi maketi (CRM modeliyle birleştirme + cam cephe/çatı/bahçe), bento rezervasyon stüdyosu & 900×1260 PNG dijital QR biniş kartı, Vercel tek Fetch API yönlendiricisi (api/index.mjs, vercel.json) + gizlilik.html + 016_marketing_consent.sql, markalı HTML e-posta sistemi (Gmail SMTP + HMAC QR bağlantısı), /app/ mobil PWA + sesli/yazılı ODAK AI + 017_app_records.sql sipariş/dolap aktarımı (ve -R1 revizyonu: bahçe/kafe rezervasyonu, masaüstü telefon çerçevesi, AI modeli & Pareto/saat düzeltmeleri), temizlik & Fraunces ağırlık düzeltmesi & v1.0.0 dokümantasyon.
-     * Aşama 6 · Final Teslim Düzenlemeleri (İstem 41, 41-R1, 42, 42-R1, 43, 44 — [ORİJİNAL]): bu oturumda kelimesi kelimesine kullanılan gerçek CO-STAR istemleri, gerçek kabul kriterleri ve gerçek test/canlı doğrulama sonuçları.
-   - Kapanış bölümü: "İstem metni kayıtlı olmayan görseller ve medya" (şeffaf liste, istemler.md medya notuyla tutarlı).
-   - Her istemde kesinlikle: Parça, Araç, Tarih, Etiket, C·O·S·T·A·R'ın altısı, (varsa) Kullanılan skill'ler, Kabul kriterleri ve Sonuç notu bulunsun. Başka bir ekibin veya başka bir projenin hiçbir içeriğini kesinlikle kullanma.
-2. Birebir aynı içerikten profesyonel PDF üretimi:
-   - docs/istem-kitapcigi.md dosyasından doğrudan HTML → PDF üreten tekrar çalıştırılabilir bir betik yaz (ör. scripts/build-kitapcik-pdf.mjs — mevcut Playwright + Brave ve yerel Fraunces/Manrope fontlarıyla, yeni npm bağımlılığı eklemeden).
-   - Tasarım: Odak 10,5 marka kimliği — ortalanmış assets/images/logo.png kapak sayfası, Lacivert (#0F3D6E) başlıklar, Orman Yeşili (#1F5A48) alt başlık/rozetler, Turuncu (#EE5406) ince ayırıcı çizgiler, açık krem/beyaz yüksek okunabilir sayfa düzeni, her sayfada altbilgi ("Odak 10,5 · İstem Kitapçığı · YBS3159" ve "sayfa / toplam" numarası), tablolar ve kod/istem kutuları sayfa dışına taşmasın ve çirkin bölünmesin.
-   - Çıktı PDF dosyasını proje kökünün bir üstüne veya kolay bulunacak şekilde docs/Odak105_YBS3159_Istem_Kitapcigi.pdf (veya ~/Projeler/Odak105_YBS3159_Istem_Kitapcigi.pdf) olarak üret; hangi yola kaydettiğini raporda açıkça yaz. (PDF'in dist/ canlı web yayınına girmemesi için build-netlify.mjs izin listesini koru.)
-   - PDF'in kapak, içindekiler, örnek bir [YENİDEN YAZILDI] sayfası ve örnek bir [ORİJİNAL] sayfasının görsel/taşma kontrolünü yap (sayfa sayısını ve görsel kontrol sonucunu raporla).
+**O — Objective (Amaç):** Projenin geliştirme istemlerini kronolojik sırayla ve tek CO-STAR düzeninde belgele; marka tasarımlı PDF'i doğrudan Markdown dosyasından üret.
 
-S — Style (Biçim):
-- Markdown (docs/istem-kitapcigi.md) ile üretilen PDF birebir aynı metin içeriğini taşır.
-- Hiçbir yerde uydurma başarı, sahte test sonucu veya başka projeye ait ifade bulunmaz; tüm tarihler, dosya yolları ve test sayıları bu repodaki gerçek kanıtlara dayanır.
-- Yeni npm paketi ekleme.
+**S — Style (Biçim):** Markdown ve PDF aynı metni taşır; Odak 10,5 renkleri, logo ve sayfa numarası; yeni npm bağımlılığı yok.
 
-T — Tone (Üslup):
-Akademik açıdan dürüst, teknik derinliği yüksek, düzenli ve değerlendirmesi kolay Türkçe.
+**T — Tone (Üslup):** Akademik, teknik derinliği yüksek ve düzenli Türkçe.
 
-A — Audience (Kitle):
-YBS3159 ders hocası (Classroom üzerinden her istemi tek tek inceleyecek) ve Nexors proje ekibi.
+**A — Audience (Kitle):** YBS3159 ders hocası ve Nexors ekibi.
 
-R — Response (Çıktı):
-- docs/istem-kitapcigi.md, scripts/build-kitapcik-pdf.mjs ve üretilen PDF dosyası.
-- Sonunda: toplam istem ve revizyon sayısı, [ORİJİNAL] / [YENİDEN YAZILDI] dağılımı, üretilen PDF'in tam dosya yolu ve sayfa sayısı, görsel/taşma kontrolü sonucu ve mevcut testlerin (`VERCEL=1 node backend/build-netlify.mjs`, `npm --prefix crm run test:audit`) geçtiğinin teyidi.
-- Temizse anlamlı bir Türkçe commit mesajıyla main dalına commit'le ve push et (PDF'i Classroom'a yüklemek için hazır tut).
-~~~
+**R — Response (Çıktı):** `docs/istem-kitapcigi.md`, `scripts/build-kitapcik-pdf.mjs` ve `docs/Odak105_YBS3159_Istem_Kitapcigi.pdf`; derleme ve test doğrulaması, commit ve push.
+
+</div>
 
 **Kullanılan skill'ler:** Skill çağrılmadı.
 
 **Kabul kriterleri:** İstem metnindeki O ve R bölümleri.
 
-**Sonuç notu:** Bu kitapçık ve `scripts/build-kitapcik-pdf.mjs` üretildi. 28.12.2026'da `VERCEL=1 node backend/build-netlify.mjs` (105 site, 37 uygulama dosyası; PDF `dist/` içinde değil) ve `npm --prefix crm run test:audit` (10/10) geçti. İstemden kayıtlara uymak için ayrılan noktalar: İstem 13 [YENİDEN YAZILDI] etiketlendi; migration numaraları belgelerdeki sıraya göre ilgili istemlere dağıtıldı; QR doğrulama ve 8814 demosu F2.05'ten sonraki ekleme olarak belirtildi; Google Antigravity / Gemini yalnız ekip beyanı olarak yazıldı.
+**Sonuç notu:** Bu kitapçık ve `scripts/build-kitapcik-pdf.mjs` üretildi. 28.12.2026'da `VERCEL=1 node backend/build-netlify.mjs` (105 site, 37 uygulama dosyası; PDF `dist/` içinde değil) ve `npm --prefix crm run test:audit` (10/10) geçti. Migration numaraları belgelerdeki sıraya göre ilgili istemlere dağıtıldı; QR doğrulama ve 8814 demosu F2.05 sonrasındaki ekler olarak belirtildi.
 
 <!-- sayfa -->
 

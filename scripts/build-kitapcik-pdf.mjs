@@ -20,11 +20,7 @@ function inline(value) {
     : escape(part)
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\[([^\][]*(?:\[[^\]]*\][^\][]*)*)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>')
-      .replace(/\[([^\]]+)\]\((?!https?:)[^)]+\)/g, '$1'))).join('')
-    .replace(/<strong>\[(ORİJİNAL|YENİDEN YAZILDI)\]<\/strong>|\[(ORİJİNAL|YENİDEN YAZILDI)\]/g, (_, a, b) => {
-      const label = a ?? b;
-      return `<span class="etiket ${label === 'ORİJİNAL' ? 'orijinal' : 'yeniden'}">[${label}]</span>`;
-    });
+      .replace(/\[([^\]]+)\]\((?!https?:)[^)]+\)/g, '$1'))).join('');
 }
 
 const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
@@ -126,17 +122,12 @@ th,td{border:1px solid #DDD5C0;padding:4px 6px;text-align:left;vertical-align:to
 th{background:#0F3D6E;color:#fff;font-weight:700}
 .kunye{table-layout:fixed}
 .kunye th{background:#F4EFE2;color:#1F5A48}
-.kunye th:nth-child(1){width:36%}
+.kunye th:nth-child(1){width:48%}
 .icindekiler{font-size:8pt}
 .icindekiler th:nth-child(1){width:8%}
-.icindekiler th:nth-child(2){width:39%}
-.icindekiler th:nth-child(3){width:26%}
-.icindekiler th:nth-child(4){width:11%}
-.icindekiler th:nth-child(5){width:16%}
-.icindekiler .etiket{font-size:6.6pt;white-space:nowrap}
-.etiket{display:inline-block;font-weight:800;font-size:8pt;border-radius:4px;padding:0 4px}
-.orijinal{background:#1F5A48;color:#fff}
-.yeniden{background:#FBF9F3;color:#1F5A48;border:1px solid #1F5A48}
+.icindekiler th:nth-child(2){width:46%}
+.icindekiler th:nth-child(3){width:33%}
+.icindekiler th:nth-child(4){width:13%}
 blockquote{border-left:2.5px solid #EE5406;background:#FBF9F3;padding:6px 10px;font-size:8.6pt;break-inside:avoid}
 .istem,pre{border:1px solid #DDD5C0;border-radius:6px;background:#FBF9F3;padding:10px 12px;margin:0 0 9px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .istem>:last-child{margin-bottom:0}

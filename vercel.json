@@ -1,7 +1,7 @@
 {
   "buildCommand": "npm --prefix crm ci && npm --prefix crm run build && node backend/build-netlify.mjs",
   "outputDirectory": "dist",
-  "functions": { "api/index.mjs": { "maxDuration": 30 } },
+  "functions": { "api/index.mjs": { "maxDuration": 30, "includeFiles": "app/{knowledge,prompts}/**" } },
   "rewrites": [ { "source": "/api/(.*)", "destination": "/api/index.mjs" } ],
   "redirects": [
     { "source": "/app", "destination": "/app/", "permanent": false }

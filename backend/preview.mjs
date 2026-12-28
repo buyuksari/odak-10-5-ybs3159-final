@@ -1,11 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { ApiError, errorResponse } from './api.mjs';
+import { createAppAi } from './app-ai.mjs';
 
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.png': 'image/png',
-  '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.mp4': 'video/mp4',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.json': 'application/json; charset=utf-8',
 };
 const pages = new Set(['/', '/index.html', '/hakkimizda.html', '/kesfet.html',
   '/galeri.html', '/rezervasyon.html', '/iletisim.html', '/gizlilik.html']);
@@ -13,17 +14,23 @@ const pages = new Set(['/', '/index.html', '/hakkimizda.html', '/kesfet.html',
 export function preview(handler, origin, { databaseMode = false, assistant = false } = {}) {
   const host = new URL(origin).host;
   const reservations = reservationCookies(handler, origin);
+  // /app/ uygulamasının AI uçları; yerelde de yalnız ODAK_APP_AI/ODAK_AI_PUBLIC_APPROVED ve anahtarla açılır.
+  const appAi = createAppAi({ env: { ...process.env, ODAK_ALLOWED_ORIGIN: origin } });
+  const appAiPaths = new Set(['/api/health', '/api/ai-chat', '/api/ai-plan', '/api/ai-transcribe']);
   return async (request, ip) => {
     if (request.headers.get('host') !== host) return errorResponse(new ApiError(403, 'forbidden_origin'));
     const { pathname } = new URL(request.url);
+    if (appAiPaths.has(pathname)) return appAi(request, { ip });
     if (!pathname.startsWith('/api/')) {
       if (!['GET', 'HEAD'].includes(request.method)) return errorResponse(new ApiError(405, 'method'));
       const allowed = pages.has(pathname) || ['/admin/', '/admin/index.html', '/admin/panel.css', '/admin/panel-revizyon.css', '/admin/panel.js', '/admin/qr-decoder.js'].includes(pathname) ||
         /^\/(?:css|js)\/[a-z0-9-]+\.(?:css|js)$/.test(pathname) ||
         /^\/assets\/(?:fonts|images)\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:woff2|ttf|webp|png)$/i.test(pathname) ||
-        pathname === '/assets/video/odak-hero.mp4';
+        pathname === '/assets/video/odak-hero.mp4' ||
+        ['/app/', '/app/index.html', '/app/manifest.json', '/app/sw.js'].includes(pathname) ||
+        /^\/app\/assets\/[A-Za-z0-9_-]+\.(?:js|css|ttf|jpg|png)$/.test(pathname);
       if (!allowed) return errorResponse(new ApiError(404, 'not_found'));
-      const path = pathname === '/' ? '/index.html' : pathname === '/admin/' ? '/admin/index.html' : pathname;
+      const path = pathname === '/' ? '/index.html' : pathname === '/admin/' ? '/admin/index.html' : pathname === '/app/' ? '/app/index.html' : pathname;
       try {
         const file = await readFile(new URL('..' + path, import.meta.url));
         const content = databaseMode && path === '/rezervasyon.html' ?

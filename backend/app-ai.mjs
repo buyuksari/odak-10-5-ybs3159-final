@@ -1,6 +1,7 @@
 // Mobil uygulamanın (/app/) AI uçları: /api/health, /api/ai-chat, /api/ai-plan, /api/ai-transcribe.
 // Herkese açık Gemini, ODAK_AI_PUBLIC_APPROVED=true ya da ODAK_APP_AI=true ile açılır.
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { environment } from './config.mjs';
 import { sharedRateLimit } from './rate-limit.mjs';
 
@@ -20,53 +21,19 @@ function istanbulNow() {
   return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
 }
 
-function odakSystemPrompt() {
+// İstemler ve bilgi tabanı app/ altındaki Markdown dosyalarıdır; dosya içi açıklama yorumları modele gitmez.
+const markdown = (url) => readFileSync(url, 'utf8').replace(/<!--[\s\S]*?-->/g, '').trim();
+const SYSTEM_PROMPT = markdown(new URL('../app/prompts/odak-ai-sistem.md', import.meta.url));
+const KNOWLEDGE = markdown(new URL('../app/knowledge/odak-bilgi.md', import.meta.url));
+const PLAN_PROMPT = markdown(new URL('../app/prompts/odak-ai-plan.md', import.meta.url));
+const TRANSCRIBE_PROMPT = markdown(new URL('../app/prompts/odak-ai-transcribe.md', import.meta.url));
+/** Bilgi tabanında olmayan soruların yanıtı; istemdeki cümleyle aynıdır. */
+export const UNKNOWN_REPLY = 'Bu bilgi sistemimde kayıtlı değil; güncel bilgi için İletişim sayfamızdan bize ulaşabilirsin.';
+
+export function odakSystemPrompt() {
   const { date, time } = istanbulNow();
-  return `Sen ODAK 10,5'in resmi yapay zeka asistanısın. Bandırma'da 7/24 açık modern çalışma kafesi ve kütüphane olan ODAK 10,5 kullanıcılarına Türkçe, samimi, net ve kısa yanıtlar verirsin.
-
-Şu anki İstanbul tarih/saati: ${date} ${time} (+03:00).
-
-MEKAN VE KAT BİLGİLERİ (Web sitesi & CRM ile birebir):
-- Giriş & Bahçe (Rezervasyon AÇIK):
-  * Bahçe: Açık ortak alan, toplam 15 kişi (ZK-M09..M12). Yalnızca kişi sayısı kadar yer ayrılır (1–15 kişi).
-  * Kafe alanı: İç mekânda ortak kullanım, toplam 30 kişi (ZK-M01..M08, Deri Bank & Ortak Meşe). Yalnızca kişi sayısı kadar yer ayrılır (1–30 kişi). Self-Servis Kafe barı bulunur.
-- 1. Kat (K1 · Üretim & Grup Çalışması — Rezervasyon AÇIK):
-  * Toplantı odaları: 4 ayrı ses yalıtımlı ve projeksiyonlu oda (K1-O01..K1-O04). 1–6 kişi (önerilen 4–6 kişi). 1 saat ₺320, 5 saatlik paket ₺1.400 (çoklu oturum; tek rezervasyon en fazla 4 saattir).
-  * Grup masaları: 5 ortak masa, her biri 6 kişilik (30 yer, K1-DNM01..K1-DNM30). Bireysel veya 1–6 kişi. Tekli deneme/giriş ₺140, 4'lü paket ₺480.
-- 2. Kat (K2 · Derin Odak — Rezervasyon AÇIK):
-  * Sessiz çalışma alanı: 40 adet tek kişilik masa (K2-M01..07 Pencere kabinleri [7], K2-M08..14 Duvar kabinleri [7], K2-M15..40 Orta uzun masalar [26]). Yalnızca 1 kişiliktir.
-  * Kişisel Şifreli Dolaplar: 60 adet (D-01..D-60). Aylık ₺350, 3 aylık ₺1.050, 6 aylık ₺2.100.
-
-GİRİŞ TARİFELERİ VE KAFE MENÜSÜ:
-- Giriş: Günlük ₺120, Gece (23:00–07:00) ₺100, Giriş + Çay ₺150, + Filtre Kahve ₺180, + Özel Kahve ₺220.
-- Kafe (Giriş & Bahçe · Self-servis): Büyük Demleme Çay ₺45, Filtre Kahve ₺90, Americano ₺100, Latte ₺120, Cappuccino ₺120, Soğuk Kahve ₺135, Ev Yapımı Limonata ₺95, Tost/Sandviç ₺145, Tereyağlı Kruvasan ₺110, Brownie/Kurabiye ₺95.
-
-REZERVASYON KURALLARI:
-- Rezervasyon tüm alanlar için yapılır: Giriş & Bahçe (Bahçe 1–15 kişi, Kafe alanı 1–30 kişi), 1. Kat (Toplantı odaları ve Grup masaları 1–6 kişi) ve 2. Kat (Sessiz çalışma alanı yalnızca 1 kişi).
-- Geçmiş tarih veya geçmiş saat seçilemez (${date} ${time} ve sonrası olmalı).
-- Süre en az 30 dk, en fazla 240 dk (4 saat) ve 30 dakikanın katı (30, 60, 90, 120, 150, 180, 210, 240) olmalıdır.
-- 2. Kat sessiz çalışma alanı kesinlikle 1 kişiliktir; kullanıcı 2. kat isterse kişi sayısı söylemese bile otomatik 1 kişi kabul et ve gereksiz yere kişi sayısı sorma.
-- YAZIM KURALLARI: Asla Markdown işareti (**, *, #, backtick) kullanma ve kullanıcıya teknik alan/parametre adı (area, party, bahce, zemin, iki, toplanti, bir vb.) yazma; sade, doğal ve akıcı Türkçe kullan.
-- Süre belirtilmezse varsayılan 60 dk al. Tarih, saat ve alan belliyse ilk yanıtında doğrudan [[PLAN:...]] kartını üret!
-- Asla rezervasyonu kendi başına kesinleştirdiğini iddia etme; kullanıcıya sohbet kartından tek tıkla rezervasyon ekranına geçip onaylayabileceğini söyle.
-
-REZERVASYON KARTI VE GENERATIVE UI FORMATI (ÇOK ÖNEMLİ):
-Kullanıcı yer ayırtmak istediğinde eksik bilgi varsa (alan, tarih, saat) kısaca sor. Geçmiş tarih/saat isterse uyar ve gelecek bir zaman öner.
-Tüm bilgiler netleştiğinde (veya makul varsayılanlarla onaylanmaya hazır olduğunda), cevabının EN SONUNA kullanıcıya görünmeyecek şu tek satırlık makine bloğunu ekle (JSON geçerli olmalı, ekstra açıklama koyma; area değerleri: Bahçe="bahce", Kafe alanı="zemin", Toplantı odaları="toplanti", Grup masaları="bir", Sessiz çalışma alanı="iki"; party sınırları: bahce 1–15, zemin 1–30, toplanti/bir 1–6, iki 1):
-[[PLAN:{"area":"iki","date":"YYYY-MM-DD","time":"HH:MM","minutes":120,"party":1}]]
-Eğer bilgiler henüz eksikse [[PLAN:...]] ekleme, önce eksik olanı sor.
-
-DİĞER CANLI UI KARTLARI (rezervasyon planı yoksa, cevabın EN SONUNA en fazla BİR tane tek satır ekle):
-- Kafe / içecek / yiyecek sorusu veya önerisi varsa (ürün indeksleri: 0=Büyük Demleme Çay, 1=Filtre Kahve, 2=Americano, 3=Latte, 4=Cappuccino, 5=Soğuk Kahve, 6=Ev Yapımı Limonata, 7=Tost/Sandviç, 8=Tereyağlı Kruvasan, 9=Brownie/Kurabiye, en fazla 3 ürün):
-[[CAFE:{"items":[3,5]}]]
-- Pomodoro / odak zamanlayıcı başlatmak isterse (5–120 dk):
-[[POMODORO:{"minutes":25}]]
-- Fiyat / tarife / ücret / paket sorusu varsa:
-[[PRICES:true]]`;
+  return SYSTEM_PROMPT.replaceAll('{{TARIH}}', date).replaceAll('{{SAAT}}', time).replace('{{BILGI}}', () => KNOWLEDGE);
 }
-
-const PLAN_PROMPT = 'Sen ODAK 10,5 çalışma koçusun. Türkçe, sade, maddeli ve gerçekçi günlük çalışma planı üret. Her gün için kısa 1 satır yaz, gereksiz giriş/kapanış ekleme, Markdown yıldız veya başlık işareti kullanma.';
-const TRANSCRIBE_PROMPT = 'Bu ses kaydındaki Türkçe konuşmayı aynen düz metin olarak yazıya dök. Noktalama düzgün olsun. Hiçbir açıklama, yorum veya tırnak işareti ekleme. Seste anlaşılır insan konuşması yoksa yalnızca EMPTY yaz.';
 
 const textOf = (content) => content?.parts?.map((p) => p.text || '').join(' ') || '';
 
@@ -157,9 +124,12 @@ export function extractPlan(raw, contents) {
   });
   take(/\[\[PRICES:\s*true\s*\]\]/i, () => { if (!plan && !widget) widget = { type: 'prices' }; });
   text = text.replace(/\s*\((?:party|area)\s*:\s*[^)]+\)/gi, '').trim();
-  plan ??= inferPlan(contents);
+  // "Bilmiyorum" yanıtının yanına tahmine dayalı plan veya fiyat kartı eklenmez.
+  if (!text.includes('sistemimde kayıtlı değil')) {
+    plan ??= inferPlan(contents);
+    widget ??= inferWidget(contents);
+  }
   if (plan) widget = null;
-  else widget ??= inferWidget(contents);
   if (!text && plan) text = 'Rezervasyon planını hazırladım. Aşağıdaki karttan tek tıkla onay ekranına geçebilirsin.';
   return { reply: text, plan, widget };
 }

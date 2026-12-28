@@ -89,6 +89,7 @@ function render(move=false){
  const showBack=!tabs.includes(page)&&!['login','signup','intro'].includes(page)
  root.innerHTML=(showBack?btn(icon('arrow-left')+' Geri',back,'back'):'')+screens[page]()
  if(page==='home'){const st=$('.strip');if(st)st.dataset.live=current()?.id||'';checkFloors()}
+ paintInstall()
  paintReadyBanner()
  paintCafeCartBar()
  paintCapsule()
@@ -428,6 +429,7 @@ Object.assign(screens,{
     `</div>`+
    `</div>`+
   `</div>`+
+  '<div data-install></div>'+
   floorSummary()
  },
  reserve:reservationForm,review,
@@ -818,7 +820,7 @@ Object.assign(screens,{
  messages:()=>title('Bildirimler')+each(user.orders,o=>link(stage[phase(o)],()=>{order=o;go('track')},'coffee',date(o.time)))+(each(user.messages,s=>card(esc(s)))||card('Yeni bildirimin yok.')),
  settings:()=>{
   const box=user.crmOutbox||[],synced=box.filter(r=>r.crmStatus==='synced').length,queued=box.length-synced
-  return title('Hesap Ayarları')+'<span class="kicker sec-kicker">GÖRÜNÜM</span>'+chips(['Gündüz Odak','Gece Odak','Sistem'],db.theme,i=>{db.theme=i;theme();render()})+'<span class="kicker sec-kicker">RENK PALETİ</span><div class="pal-grid">'+each(palettes,p=>btn(`<span class="pal-dots">${each(p.sw,c=>`<i style="background:${c}"></i>`)}</span><span class="pal-copy"><b>${p.name}</b><small>${p.sub}</small></span>${(db.palette||'imza')===p.id?icon('circle-check'):''}`,()=>{db.palette=p.id;theme();render()},'pal-card'+((db.palette||'imza')===p.id?' on':'')))+'</div>'+'<span class="kicker sec-kicker">CRM ENTEGRASYON</span>'+card(row('<span>Rezervasyonlar</span><span class="badge ok">Canlı Bağlı</span>')+row('<span>Kafe & Dolap</span><span class="badge '+(queued?'warn':'ok')+'">'+(box.length?box.length+' kayıt · '+(queued?queued+' kuyrukta':'senkron'):'Şema hazır')+'</span>')+row(btn(icon('refresh-cw')+' Senkronize Et',async()=>{const r=await flushCrmOutbox(user);render();toast(r.queued?r.queued+' kayıt CRM ucu açılınca aktarılacak.':'Tüm kayıtlar CRM ile senkron.',r.queued?'':'ok')},'ghost')+btn(icon('download')+' CRM JSON',()=>{if(!box.length)return toast('Henüz aktarılacak sipariş veya dolap kaydı yok.');exportCrmOutbox(user);toast('CRM uyumlu JSON dosyası indirildi.','ok')},'ghost')))+'<span class="kicker sec-kicker">UYGULAMA & GÜVENLİK</span>'+groupedLinks([['Şifre Değiştir','changePass','key-round'],['Sunum Verilerini Sıfırla',()=>{if(store.find(demo)?.res.some(live))return toast('Önce aktif rezervasyonlarını kontrol et.','err');if(confirm('Sunum hesabını sıfırlayıp bu hesaba geçmek istiyor musun?')){conversation=attempt=null;readyOrderId=null;useReward=false;store.reset();go('home')}},'refresh-cw']])+card(detail('KVKK',policy)+detail('Destek','Sorun yaşarsan Giriş & Bahçe danışmasına başvur.')+'<h3>SSS</h3>'+each([['Ne zaman açık?','Haftanın her günü 24 saat (Bandırma).'],['Hangi katlarda rezervasyon var?','Giriş & Bahçe (Bahçe 15 kişi, Kafe alanı 30 kişi), 1. Kat (Toplantı odaları 4 oda, Grup masaları 30 yer) ve 2. Kat (Sessiz çalışma alanı 40 masa) için canlı rezervasyon yapılır.'],['Kaç saat rezervasyon yapabilirim?','En az 30 dakika, en fazla 4 saat.'],['Dolaplar nerede?','2. katta 60 adet PIN şifreli dolap (D-01–D-60) bulunur.']],a=>detail(...a)))+btn('Çıkış Yap',logout,'plain')+btn('Hesabımı Kalıcı Sil','delete','danger')
+  return title('Hesap Ayarları')+'<span class="kicker sec-kicker">GÖRÜNÜM</span>'+chips(['Gündüz Odak','Gece Odak','Sistem'],db.theme,i=>{db.theme=i;theme();render()})+'<span class="kicker sec-kicker">RENK PALETİ</span><div class="pal-grid">'+each(palettes,p=>btn(`<span class="pal-dots">${each(p.sw,c=>`<i style="background:${c}"></i>`)}</span><span class="pal-copy"><b>${p.name}</b><small>${p.sub}</small></span>${(db.palette||'imza')===p.id?icon('circle-check'):''}`,()=>{db.palette=p.id;theme();render()},'pal-card'+((db.palette||'imza')===p.id?' on':'')))+'</div>'+'<span class="kicker sec-kicker">CRM ENTEGRASYON</span>'+card(row('<span>Rezervasyonlar</span><span class="badge ok">Canlı Bağlı</span>')+row('<span>Kafe & Dolap</span><span class="badge '+(queued?'warn':'ok')+'">'+(box.length?box.length+' kayıt · '+(queued?queued+' kuyrukta':'senkron'):'Şema hazır')+'</span>')+row(btn(icon('refresh-cw')+' Senkronize Et',async()=>{const r=await flushCrmOutbox(user);render();toast(r.queued?r.queued+' kayıt CRM ucu açılınca aktarılacak.':'Tüm kayıtlar CRM ile senkron.',r.queued?'':'ok')},'ghost')+btn(icon('download')+' CRM JSON',()=>{if(!box.length)return toast('Henüz aktarılacak sipariş veya dolap kaydı yok.');exportCrmOutbox(user);toast('CRM uyumlu JSON dosyası indirildi.','ok')},'ghost')))+'<span class="kicker sec-kicker">UYGULAMA & GÜVENLİK</span><div data-install></div>'+groupedLinks([['Şifre Değiştir','changePass','key-round'],['Sunum Verilerini Sıfırla',()=>{if(store.find(demo)?.res.some(live))return toast('Önce aktif rezervasyonlarını kontrol et.','err');if(confirm('Sunum hesabını sıfırlayıp bu hesaba geçmek istiyor musun?')){conversation=attempt=null;readyOrderId=null;useReward=false;store.reset();go('home')}},'refresh-cw']])+card(detail('KVKK',policy)+detail('Destek','Sorun yaşarsan Giriş & Bahçe danışmasına başvur.')+'<h3>SSS</h3>'+each([['Ne zaman açık?','Haftanın her günü 24 saat (Bandırma).'],['Hangi katlarda rezervasyon var?','Giriş & Bahçe (Bahçe 15 kişi, Kafe alanı 30 kişi), 1. Kat (Toplantı odaları 4 oda, Grup masaları 30 yer) ve 2. Kat (Sessiz çalışma alanı 40 masa) için canlı rezervasyon yapılır.'],['Kaç saat rezervasyon yapabilirim?','En az 30 dakika, en fazla 4 saat.'],['Dolaplar nerede?','2. katta 60 adet PIN şifreli dolap (D-01–D-60) bulunur.']],a=>detail(...a)))+btn('Çıkış Yap',logout,'plain')+btn('Hesabımı Kalıcı Sil','delete','danger')
  },
  changePass:()=>title('Şifre Değiştir')+(user.email===demo||!user.pass?card('<p>Sunum hesabının şifresi değiştirilemez. Kendi hesabınla kayıt olarak şifre belirleyebilirsin.</p>'):card('<div class="ink-form">'+form(field('Mevcut şifre','old','password')+field('Yeni şifre (en az 8 karakter, büyük-küçük harf, sayı ve simge)','pass','password')+field('Yeni şifre tekrarı','again','password'),'Şifreyi Güncelle',async d=>{
   if(await digest(d.old,user.pass.split(':')[0])!==user.pass)return toast('Mevcut şifre yanlış.','err')
@@ -828,6 +830,41 @@ Object.assign(screens,{
  })+'</div>')),
  delete:()=>title('Hesabımı Kalıcı Sil')+card(`<form data-submit="${bind(d=>{if(!/^s[iıİI]l$/i.test(d.confirm.trim()))return toast('SİL yazarak onayla.','err');if(user.res.some(live))return toast('Önce aktif rezervasyonlarını iptal et.','err');store.remove();logout();toast('Hesabın silindi.')})}">${field('Fotoğrafın ve tüm yerel hesap kayıtların silinir. Onay için SİL yaz.','confirm','text','','required placeholder="SİL" autocomplete=off')}<button id="delBtn" class="cta" disabled>Hesabımı Kalıcı Sil</button></form>`)
 })
+// Kurulum: Chrome/Edge/Brave pencere açar; diğer tarayıcılarda menü yolu tek cümleyle anlatılır.
+const standalone=matchMedia('(display-mode: standalone)'),installed=()=>standalone.matches||navigator.standalone===true
+let installPrompt=null,installAsked=new URLSearchParams(location.search).has('yukle')
+const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent),installLabel=phone?'Telefona Yükle':'Masaüstüne Yükle'
+function installHint(){
+ const ua=navigator.userAgent
+ if(/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return 'Paylaş menüsünden “Ana Ekrana Ekle”yi seç.'
+ if(/Firefox\//.test(ua))return phone?'Firefox menüsünden “Ana ekrana ekle”yi seç.':'Firefox’ta kurulum sınırlı; bu sayfayı Chrome, Edge veya Brave ile açıp menüden yükle.'
+ if(/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\//.test(ua))return 'Safari’nin Dosya menüsünden “Dock’a Ekle”yi seç.'
+ return 'Tarayıcı menüsünden “Uygulamayı yükle” veya “Ana ekrana ekle”yi seç.'
+}
+async function install(){
+ const prompt=installPrompt
+ if(!prompt)return
+ installPrompt=null
+ try{await prompt.prompt();await prompt.userChoice}catch{}
+ paintInstall()
+}
+function paintInstall(){
+ const done=installed(),top=$('#installTop'),banner=$('#installBanner')
+ if(top){top.hidden=done||!installPrompt;top.textContent=installLabel;top.onclick=install}
+ const body=heading=>`<div class="install-card">${icon('download')}<div><b>${heading}</b><small>${installPrompt?'Kendi penceresinde, tek tıkla açılır.':installHint()}</small></div>`+
+  (installPrompt?`<button type="button" class="install-go">${installLabel}</button>`:'')+'</div>'
+ document.querySelectorAll('[data-install]').forEach(slot=>slot.innerHTML=done?'':body('ODAK uygulaması'))
+ if(banner){
+  banner.hidden=done||!installAsked
+  banner.innerHTML=banner.hidden?'':body('ODAK AI’ı cihazına kur')+'<button type="button" class="install-x" aria-label="Kurulum ipucunu kapat">×</button>'
+  const close=banner.querySelector('.install-x')
+  if(close)close.onclick=()=>{installAsked=false;paintInstall()}
+ }
+ document.querySelectorAll('.install-go').forEach(b=>b.onclick=install)
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;paintInstall()})
+addEventListener('appinstalled',()=>{installPrompt=null;installAsked=false;paintInstall();toast('ODAK uygulaması kuruldu.','ok')})
+standalone.addEventListener('change',paintInstall)
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&isSecureContext){
  if(!document.querySelector('link[rel="manifest"]')){let l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l)}
  navigator.serviceWorker.register('./sw.js')

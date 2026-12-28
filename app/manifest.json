@@ -6,7 +6,7 @@
   "description": "Bandırma 7/24 çalışma kütüphanesi & kafe — canlı rezervasyon, ODAK AI, kafe siparişi ve şifreli dolap uygulaması.",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "lang": "tr",
   "dir": "ltr",
   "theme_color": "#0B2F57",
@@ -14,6 +14,6 @@
   "icons": [
     { "src": "assets/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "assets/icon512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

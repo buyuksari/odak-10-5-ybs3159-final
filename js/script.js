@@ -259,3 +259,85 @@ if (katSahne) {
   }
   katSahne.classList.add('hazir');
 }
+
+// ODAK AI uygulaması için yüzen giriş düğmesi ve küçük hızlı kart.
+if (anaIcerik) {
+  const kutu = document.createElement('div');
+  kutu.className = 'odak-ai-giris';
+  kutu.innerHTML = '<button type="button" class="odak-ai-dugme" aria-expanded="false" aria-controls="odak-ai-kart">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>'
+    + '<span>ODAK AI<span class="odak-ai-ek"> · Uygulama</span></span></button>'
+    + '<div class="odak-ai-kart" id="odak-ai-kart" role="dialog" aria-labelledby="odak-ai-baslik" aria-describedby="odak-ai-aciklama" hidden>'
+    + '<p class="odak-ai-baslik" id="odak-ai-baslik">ODAK AI</p>'
+    + '<p id="odak-ai-aciklama">Sesli/yazılı asistan, canlı müsaitlik, kafe siparişi ve şifreli dolap.</p>'
+    + '<a class="odak-ai-ana" href="app/">ODAK AI Asistanı Aç</a>'
+    + '<a class="odak-ai-kur" href="app/?yukle=1">Masaüstüne / Telefona Kur</a></div>';
+  document.body.append(kutu);
+  const dugme = kutu.querySelector('.odak-ai-dugme');
+  const kart = kutu.querySelector('.odak-ai-kart');
+
+  function kartiAyarla(acik) {
+    kart.hidden = !acik;
+    dugme.setAttribute('aria-expanded', String(acik));
+    if (acik) kutu.classList.remove('yol-ver');
+    olc();
+  }
+  dugme.addEventListener('click', () => {
+    kartiAyarla(kart.hidden);
+    if (!kart.hidden) kart.querySelector('a').focus();
+  });
+  document.addEventListener('keydown', (olay) => {
+    if (olay.key !== 'Escape' || olay.defaultPrevented || kart.hidden) return;
+    olay.preventDefault();
+    kartiAyarla(false);
+    dugme.focus();
+  });
+  document.addEventListener('pointerdown', (olay) => {
+    if (!kutu.contains(olay.target)) kartiAyarla(false);
+  });
+  kutu.addEventListener('focusout', (olay) => {
+    if (olay.relatedTarget && !kutu.contains(olay.relatedTarget)) kartiAyarla(false);
+  });
+
+  // Düğme bir bağlantının, form alanının veya altbilgi yazısının üstüne gelecekse önce yukarı kayar,
+  // yer yoksa sağ kenarda dar bir sekmeye döner; o da sığmazsa odaklanana kadar gizlenir.
+  let beklemede = false;
+  function yerAc() {
+    beklemede = false;
+    kutu.classList.remove('kenar');
+    kutu.style.removeProperty('--odak-ai-yukari');
+    kutu.classList.remove('yol-ver');
+    if (!kart.hidden) return;
+    const ogeler = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, label, .footer-alt p')]
+      .filter((oge) => !kutu.contains(oge))
+      .map((oge) => oge.getBoundingClientRect())
+      .filter((r) => r.width && r.height && r.height < 120);
+    const taban = innerHeight - parseFloat(getComputedStyle(kutu).bottom);
+    const sag = document.documentElement.clientWidth;
+    const bosYer = () => {
+      const boy = dugme.offsetHeight;
+      const sol = sag - parseFloat(getComputedStyle(kutu).right) - dugme.offsetWidth;
+      return [0, 68, 136].find((yukari) => !ogeler.some((r) => r.right > sol - 2 && r.left < sol + dugme.offsetWidth + 2
+        && r.bottom > taban - yukari - boy - 2 && r.top < taban - yukari + 2));
+    };
+    let yukari = bosYer();
+    if (yukari === undefined) {
+      kutu.classList.add('kenar');
+      yukari = bosYer();
+    }
+    if (yukari === undefined) kutu.classList.add('yol-ver');
+    else kutu.style.setProperty('--odak-ai-yukari', yukari + 'px');
+  }
+  const olc = () => {
+    if (beklemede) return;
+    beklemede = true;
+    requestAnimationFrame(yerAc);
+  };
+  addEventListener('scroll', olc, { passive: true });
+  addEventListener('resize', olc, { passive: true });
+  addEventListener('load', olc, { once: true });
+  new ResizeObserver(olc).observe(document.body);
+  // Sonradan açılan düğmeler (ör. ana sayfa video denetimi) de hesaba katılır.
+  new MutationObserver(olc).observe(anaIcerik, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  olc();
+}

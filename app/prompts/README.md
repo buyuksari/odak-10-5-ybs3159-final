@@ -9,7 +9,7 @@
 
 Bu üç dosya çalışma anında okunur; istemi değiştirmek için Markdown dosyasını düzenlemek yeterlidir.
 
-Diğer asistanlar: [rezervasyon-asistan-sistem.md](rezervasyon-asistan-sistem.md) (web sitesi, özet) ve [crm-asistan-sistem.md](crm-asistan-sistem.md) (CRM).
+Diğer asistanlar: [rezervasyon-asistan-sistem.md](rezervasyon-asistan-sistem.md) (web sitesi, özet) ve [crm-asistan-sistem.md](crm-asistan-sistem.md) (CRM; yerel motor + `POST /api/crm/assistant` üzerinden Gemini).
 
 ## Bilgi kaynağı
 [../knowledge/odak-bilgi.md](../knowledge/odak-bilgi.md) sohbet istemine `{{BILGI}}` yerinde eklenir. Saatler, alanlar, kapasiteler, fiyatlar, kurallar ve "Bilgi Tabanında Olmayanlar" listesi oradadır.

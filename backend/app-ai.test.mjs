@@ -73,6 +73,11 @@ test('bilgi dosyası fiyat ve kapasite kaynaklarıyla aynı', async () => {
   assert.ok(knowledge.includes('odak3550@gmail.com'));
 });
 
+test('CRM istem belgesi köprüdeki SYSTEM_PROMPT ile aynı', async () => {
+  const prompt = (await file('backend/crm-bridge.mjs')).match(/const SYSTEM_PROMPT = "(.*)";/)[1];
+  assert.ok((await file('app/prompts/crm-asistan-sistem.md')).includes(prompt));
+});
+
 test('istem ve bilgi klasörlerinde gizli bilgi yok', async () => {
   for (const folder of ['app/prompts', 'app/knowledge']) {
     for (const name of await readdir(new URL('../' + folder, import.meta.url))) {

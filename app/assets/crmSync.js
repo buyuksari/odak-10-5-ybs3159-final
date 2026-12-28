@@ -185,12 +185,10 @@ async function pushCrmRecord(u,entry){
  const rec={...entry,crmStatus:'queued'}
  box.unshift(rec)
  if(box.length>100)box.length=100
- if(mergeIntoLocalCrm(entry)){
-  rec.crmStatus='synced'
-  markOrderCrmStatus(u,entry.id,'synced')
- }
+ // Aynı tarayıcıdaki CRM'e hemen yazılır; sunucuya ulaşana kadar kayıt kuyrukta kalır.
+ const local=mergeIntoLocalCrm(entry)
+ if(local)markOrderCrmStatus(u,entry.id,'synced')
  store.save()
- if(rec.crmStatus==='synced')return true
  const ok=await sendCrmEntry(entry)
  if(ok){
   rec.crmStatus='synced'
@@ -199,7 +197,7 @@ async function pushCrmRecord(u,entry){
   if(page==='track'||page==='settings')render()
   return true
  }
- return false
+ return local
 }
 
 async function flushCrmOutbox(u){
@@ -207,9 +205,10 @@ async function flushCrmOutbox(u){
  let synced=0,queued=0
  for(const rec of box){
   if(rec.crmStatus==='synced'){synced++;continue}
-  const ok=mergeIntoLocalCrm(rec)||(await sendCrmEntry(rec))
-  if(ok){
-   rec.crmStatus='synced'
+  const local=mergeIntoLocalCrm(rec)
+  const sent=await sendCrmEntry(rec)
+  if(sent)rec.crmStatus='synced'
+  if(sent||local){
    markOrderCrmStatus(u,rec.id,'synced')
    synced++
   }else{

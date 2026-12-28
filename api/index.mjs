@@ -6,15 +6,28 @@ import appRecords from '../netlify/functions/app-records.mjs';
 import { createAppAi } from '../backend/app-ai.mjs';
 import { createContactHandler } from '../backend/contact-mail.mjs';
 import { createOptionalGmailMail } from '../backend/gmail-smtp.mjs';
+import { databasePool } from '../backend/config.mjs';
 
 const appAi = createAppAi();
 const APP_AI_PATHS = new Set(['/api/health', '/api/ai-chat', '/api/ai-plan', '/api/ai-transcribe']);
+
+/** Yalnız yayın (Supabase) kipinde; kurulamazsa form e-posta ile çalışmayı sürdürür. */
+function contactDatabase() {
+  if (process.env.ODAK_API_MODE !== 'supabase' || !process.env.ODAK_DATABASE_URL) return null;
+  try {
+    return databasePool(process.env.ODAK_DATABASE_URL, 'supabase', process.env.ODAK_DB_CA);
+  } catch {
+    console.error('contact_db_config_error');
+    return null;
+  }
+}
 
 let contactHandler;
 function contact(request, ip) {
   contactHandler ??= createContactHandler({
     origin: process.env.ODAK_ALLOWED_ORIGIN,
     mail: createOptionalGmailMail(process.env),
+    db: contactDatabase(),
     businessEmail: process.env.ODAK_SMTP_USER || 'odak3550@gmail.com',
     publicOrigin: process.env.ODAK_ALLOWED_ORIGIN || 'https://odak-10-5.vercel.app',
   });

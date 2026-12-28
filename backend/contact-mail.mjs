@@ -8,7 +8,11 @@ const emailPattern = /^[^\s@<>"']+@[^\s@<>"'.]+(?:\.[^\s@<>"'.]+)+$/;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 
-export function createContactHandler({ origin, mail, businessEmail, publicOrigin, local = false }) {
+const KVKK_MESSAGE = 'Mesaj göndermek için Gizlilik ve KVKK aydınlatma metnini onaylaman gerekiyor.';
+// İşlev süresi dolmadan yanıt dönebilmek için e-posta beklemesinin üst sınırı.
+const MAIL_WAIT_MS = 9000;
+
+export function createContactHandler({ origin, mail, businessEmail, publicOrigin, db = null, local = false }) {
   const hits = new Map();
 
   function limited(ip) {
@@ -23,7 +27,8 @@ export function createContactHandler({ origin, mail, businessEmail, publicOrigin
 
   function validate(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-    const { name, email, subject, message, botField } = data;
+    const { name, email, subject, message, botField, marketingConsent = false } = data;
+    if (typeof marketingConsent !== 'boolean') return null;
     if ([name, email, subject, message].some((v) => typeof v !== 'string')) return null;
     if (botField != null && typeof botField !== 'string') return null;
     const n = name.trim(), e = email.trim(), s = subject.trim(), m = message.trim();
@@ -31,7 +36,35 @@ export function createContactHandler({ origin, mail, businessEmail, publicOrigin
     if (e.length > 150 || !emailPattern.test(e)) return null;
     if (s.length < 2 || s.length > 120 || control.test(s)) return null;
     if (m.length < 2 || m.length > 1000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(m)) return null;
-    return { name: n, email: e, subject: s, message: m };
+    return { name: n, email: e, subject: s, message: m, marketingConsent };
+  }
+
+  /** Kayıt kimliği; günlük tavan doluysa null, veritabanı yoksa ya da yazılamazsa undefined. */
+  async function save(input) {
+    if (!db) return undefined;
+    try {
+      const { rows } = await db.query('select odak.submit_contact_message($1, $2, $3, $4, $5) as id',
+        [input.name, input.email, input.subject, input.message, input.marketingConsent]);
+      return rows[0]?.id ?? null;
+    } catch (error) {
+      console.error('contact_db_error', { code: String(error?.code || 'unknown').slice(0, 40) });
+      return undefined;
+    }
+  }
+
+  async function deliver(message, errorLabel) {
+    let timer;
+    try {
+      return await Promise.race([
+        mail.send(message),
+        new Promise((resolve) => { timer = setTimeout(resolve, MAIL_WAIT_MS, false); }),
+      ]) === true;
+    } catch (error) {
+      console.error(errorLabel, { code: String(error?.code || 'unknown').slice(0, 40) });
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   return async function handle(request, { ip } = {}) {
@@ -46,28 +79,36 @@ export function createContactHandler({ origin, mail, businessEmail, publicOrigin
       if (data && typeof data.botField === 'string' && data.botField.trim()) return reply({ ok: false, error: 'invalid' }, 400);
       const input = validate(data);
       if (!input) return reply({ ok: false, error: 'invalid' }, 400);
+      if (data.kvkkAccepted !== true) return reply({ ok: false, error: 'kvkk_required', message: KVKK_MESSAGE }, 400);
       const key = ip || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
         request.headers.get('x-real-ip') || 'unknown';
       if (limited(key)) return reply({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '600' });
-      if (!mail) return reply({ ok: false, error: 'mail_unavailable' }, 503);
-      const stamp = Date.now() + '-' + Math.random().toString(36).slice(2);
-      const sent = await mail.send({
-        to: businessEmail, replyTo: input.email, idempotencyKey: 'odak-contact-biz-' + stamp,
-        ...renderContactBusinessEmail({ ...input, receivedAt: new Date().toISOString(), publicOrigin }),
-      });
-      if (sent !== true) return reply({ ok: false, error: 'mail_unavailable' }, 503);
-      try {
-        await mail.send({
+      if (!db && !mail) return reply({ ok: false, error: 'mail_unavailable' }, 503);
+
+      // Önce veritabanı: e-posta sonradan başarısız olsa da mesaj kaybolmaz.
+      const id = await save(input);
+      if (id === null) return reply({ ok: false, error: 'daily_limit' }, 429, { 'Retry-After': '3600' });
+
+      let mailSent = false;
+      if (mail) {
+        const stamp = id || Date.now() + '-' + Math.random().toString(36).slice(2);
+        const business = () => deliver({
+          to: businessEmail, replyTo: input.email, idempotencyKey: 'odak-contact-biz-' + stamp,
+          ...renderContactBusinessEmail({ ...input, receivedAt: new Date().toISOString(), publicOrigin }),
+        }, 'contact_mail_error');
+        const visitor = () => deliver({
           to: input.email, idempotencyKey: 'odak-contact-vis-' + stamp,
           ...renderContactVisitorEmail({ ...input, publicOrigin }),
-        });
-      } catch (error) {
-        console.error('contact_ack_error', { code: String(error?.code || 'unknown').slice(0, 40) });
+        }, 'contact_ack_error');
+        if (id) [mailSent] = await Promise.all([business(), visitor()]);
+        // Kayıt yoksa, işletmeye ulaşmayan bir mesaj için ziyaretçiye onay gönderilmez.
+        else if ((mailSent = await business())) await visitor();
       }
-      return reply({ ok: true });
+      if (id) return reply({ ok: true, id, mailSent });
+      return mailSent ? reply({ ok: true, mailSent }) : reply({ ok: false, error: 'mail_unavailable' }, 503);
     } catch (error) {
-      console.error('contact_mail_error', { code: String(error?.code || 'unknown').slice(0, 40) });
-      return reply({ ok: false, error: 'mail_unavailable' }, 503);
+      console.error('contact_error', { code: String(error?.code || 'unknown').slice(0, 40) });
+      return reply({ ok: false, error: 'unavailable' }, 503);
     }
   };
 }

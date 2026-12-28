@@ -18,7 +18,8 @@
     "test:booking-rules": "node backend/demo.mjs --test-rules",
     "test:email": "node backend/demo.mjs --test-email",
     "test:audit": "node backend/demo.mjs --test-audit",
-    "test:assistant": "node backend/demo.mjs --test-assistant"
+    "test:assistant": "node backend/demo.mjs --test-assistant",
+    "test:contact": "node --test database/tests/contact.test.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

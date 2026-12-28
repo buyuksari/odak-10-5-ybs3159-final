@@ -291,7 +291,13 @@ export const anonymizeCustomerAction = (ctx, payload) =>
       return rest;
     });
     return {
-      changes: { Customers: replace(state.Customers, 'customerId', anonymizeCustomer(current, at)), Consents, ConsentHistory, Interactions },
+      changes: { Customers: replace(state.Customers, 'customerId', anonymizeCustomer(current, at)), Consents, ConsentHistory, Interactions,
+        // Web mesajının metni, e-postası ve çözüm notu da kişisel veridir.
+        Tickets: state.Tickets.map((x) => {
+          if (x.customerId !== current.customerId || !x.webMessageId) return x;
+          const { message, contactEmail, resolutionNote, ...rest } = x;
+          return rest;
+        }) },
       audit: { action: 'anonymize', entity: 'Customers', entityId: current.customerId },
       data: { customerId: current.customerId },
     };

@@ -12,7 +12,7 @@ if (!canSend && contactEmail) {
     'Formu doldur; e-posta uygulaman hazır bir taslakla açılır.';
 }
 const sayac = document.querySelector('#iletisim-sayac');
-const alanlar = ['ad', 'eposta', 'konu', 'mesaj'].map((ad) => ({
+const alanlar = ['ad', 'eposta', 'konu', 'mesaj', 'kvkk'].map((ad) => ({
   ad,
   girdi: document.getElementById('iletisim-' + ad),
   hata: document.getElementById('iletisim-' + ad + '-hata')
@@ -26,6 +26,8 @@ function sayaciGuncelle() {
 function hataMetni({ ad, girdi }) {
   const deger = girdi.value.trim();
   switch (ad) {
+    case 'kvkk':
+      return girdi.checked ? '' : 'Mesaj göndermek için Gizlilik ve KVKK onayını işaretle.';
     case 'ad':
       return /\p{L}.*\s+.*\p{L}/u.test(deger) ? '' : 'Adını ve soyadını gir.';
     case 'eposta':
@@ -66,7 +68,9 @@ function gonderimMesaji(metin, tur = 'bilgi') {
 
 function formVerisi() {
   const veri = new FormData(form);
-  for (const field of alanlar) veri.set(field.girdi.name, field.girdi.value.trim());
+  for (const field of alanlar) {
+    if (field.girdi.type !== 'checkbox') veri.set(field.girdi.name, field.girdi.value.trim());
+  }
   return veri;
 }
 
@@ -99,7 +103,8 @@ form.addEventListener('submit', async (olay) => {
   }
   const payload = JSON.stringify({
     name: veri.get('name'), email: veri.get('email'), subject: veri.get('subject'),
-    message: veri.get('message'), botField: String(veri.get('bot-field') || '')
+    message: veri.get('message'), botField: String(veri.get('bot-field') || ''),
+    kvkkAccepted: veri.get('kvkk') === 'on', marketingConsent: veri.get('marketing') === 'on'
   });
   gonderiliyor = true;
   gonderDugmesi.disabled = true;
@@ -125,16 +130,27 @@ form.addEventListener('submit', async (olay) => {
     });
     if (!yanit.ok) {
       attempted.delete(fingerprint);
-      gonderimMesaji(yanit.status === 429 ?
+      const hata = await yanit.json().catch(() => null);
+      if (hata?.error === 'kvkk_required') {
+        gonderimMesaji(hata.message, 'hata');
+        return;
+      }
+      gonderimMesaji(hata?.error === 'daily_limit' ?
+        'Bugünkü mesaj sınırı doldu. Yazdıkların formda duruyor; lütfen yarın yeniden dene.' :
+        yanit.status === 429 ?
         'Kısa sürede çok fazla mesaj gönderildi. Biraz bekleyip yeniden dene; yazdıkların formda duruyor.' :
         yanit.status >= 500 ?
         'Mesajın şu an gönderilemedi. Yazdıkların formda duruyor; biraz sonra yeniden dene.' :
         'Mesajın gönderilemedi. Alanları kontrol edip yeniden dene.', 'hata');
       return;
     }
+    const sonuc = await yanit.json().catch(() => null);
+    const referans = typeof sonuc?.id === 'string' ? ' Kayıt numaran: ' + sonuc.id.slice(0, 8).toUpperCase() + '.' : '';
     form.reset();
     sayaciGuncelle();
-    gonderimMesaji('Mesajın bize ulaştı! E-posta adresine onay bilgisi gönderdik; en kısa sürede dönüş yapacağız.', 'basari');
+    gonderimMesaji((sonuc?.mailSent === false ?
+      'Mesajın kaydedildi. Onay e-postası şu an gönderilemedi; tekrar yazmana gerek yok.' :
+      'Mesajın bize ulaştı! E-posta adresine onay bilgisi gönderdik; en kısa sürede dönüş yapacağız.') + referans, 'basari');
   } catch {
     attempted.clear();
     gonderimMesaji('Gönderim sonucu doğrulanamadı. Yazdıkların formda duruyor; bağlantını kontrol edip yeniden dene.', 'hata');

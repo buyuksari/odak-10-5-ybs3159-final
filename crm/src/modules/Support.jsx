@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import AnimatedNumber from '../components/AnimatedNumber.jsx';
@@ -13,11 +13,14 @@ import { StatusBadge } from '../components/StatusBadge.jsx';
 import { fmtDateTime, lower } from '../components/format.js';
 import { useAction } from '../components/useAction.jsx';
 import { useStore } from '../services/useStore.js';
+import { store } from '../services/store.js';
+import { mergeWebMessages, updateWebMessage, useWebSync } from '../services/webSync.js';
 import { createTicket, newIdempotencyKey, transitionTicket } from '../services/crmActions.js';
 import { appNow } from '../services/clock.js';
 import { computeSupport, TICKET_CATEGORIES, ticketCategory, ticketSla } from '../domain/analytics.js';
 import { SLA_POLICY } from '../domain/constants.js';
-import { can, screenAccess } from '../domain/roles.js';
+import { can, ROLE_LIST, ROLES, screenAccess } from '../domain/roles.js';
+import { maskEmail } from '../domain/rules.js';
 import { STATUS } from '../domain/schema.js';
 
 const PRIORITY_LABELS = { urgent: 'Acil', high: 'Yüksek', normal: 'Normal', low: 'Düşük' };
@@ -28,6 +31,14 @@ const one = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 const percent = (v) => (v === null ? '—' : `%${one.format(v * 100)}`);
 const hours = (v) => (v === null ? '—' : `${one.format(v)} sa`);
 const CARD = 'min-w-0 gap-4 p-4 shadow-xs sm:p-5';
+const SOURCES = [['', 'Tümü'], ['web', 'Yalnızca Web']];
+const ASSIGNEES = ROLE_LIST.filter((r) => r !== ROLES.MARKETING);
+const UPDATE_ERRORS = {
+  unauthorized: 'Sunucu oturumu kapanmış. Çıkış yapıp yeniden giriş yapın.',
+  forbidden: 'Bu rolün web mesajını güncelleme yetkisi yok.',
+  invalid_transition: 'Mesajın durumu sunucuda değişmiş. Listeyi yenileyip yeniden deneyin.',
+  not_found: 'Mesaj sunucuda bulunamadı.',
+};
 const SLA_COLUMNS = [
   { key: 'priority', label: 'Öncelik' },
   { key: 'response', label: 'İlk yanıt', align: 'right' },
@@ -156,6 +167,59 @@ function TicketForm({ role, onDone, onCancel }) {
   );
 }
 
+/** Web mesajının tam metni, sorumlu kişisi, çözüm notu ve durum geçişi. */
+function WebMessageDetail({ ticket, name, role, editable, busy, feedback, onSave }) {
+  const [assignee, setAssignee] = useState(ticket.assignee ?? '');
+  const [note, setNote] = useState(ticket.resolutionNote ?? '');
+  const next = NEXT[ticket.status];
+  const email = ticket.contactEmail ?? '';
+  const submit = (e) => {
+    e.preventDefault();
+    const status = e.nativeEvent.submitter?.value || ticket.status;
+    onSave(ticket, { status, assignee, resolutionNote: note.trim() });
+  };
+  return (
+    <form className="ok-form" onSubmit={submit}>
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="ok-badge is-info">Web · Gerçek</span>
+        <span>{ticket.ticketId} · {fmtDateTime(ticket.openedAt)}</span>
+      </p>
+      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <div><dt className="text-xs text-muted-foreground">Gönderen</dt><dd className="break-words font-bold">{name ?? '—'}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">E-posta</dt><dd className="break-all">{email ? (can(role, 'viewUnmaskedPii') || email.includes('*') ? email : maskEmail(email)) : 'Kayıtlı değil'}</dd></div>
+        <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Konu</dt><dd className="break-words">{ticket.subject}</dd></div>
+        <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Mesaj</dt><dd className="ok-note ok-note-text">{ticket.message ?? 'Mesaj metni kişisel veri silme işlemiyle kaldırıldı.'}</dd></div>
+      </dl>
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" aria-label="Durum akışı">
+        {STATUS.ticket.map((s, i) => (
+          <li key={s} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true">→</span>}
+            <span aria-current={s === ticket.status ? 'step' : undefined} className={s === ticket.status ? 'ok-badge is-info' : 'text-muted-foreground'}>{STATUS_LABELS[s]}</span>
+          </li>
+        ))}
+      </ol>
+      <label className="ok-field">Sorumlu
+        <select value={assignee} disabled={!editable} onChange={(e) => setAssignee(e.target.value)}>
+          <option value="">Atanmadı</option>
+          {ASSIGNEES.map((a) => <option key={a}>{a}</option>)}
+          {assignee && !ASSIGNEES.includes(assignee) && <option>{assignee}</option>}
+        </select>
+      </label>
+      <label className="ok-field">Çözüm notu
+        <textarea rows={3} maxLength={1000} value={note} readOnly={!editable} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      {!editable && <p className="ok-muted">Bu rol mesajı yalnızca görüntüleyebilir.</p>}
+      {feedback && <p className={feedback.ok ? 'ok-note is-success' : 'ok-note'} role={feedback.ok ? 'status' : 'alert'}>{feedback.text}</p>}
+      {editable && (
+        <div className="ok-actions">
+          {next && <Button type="submit" value={next[0]} disabled={busy}>{next[1]}</Button>}
+          <Button type="submit" value="" variant="outline" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Notu ve sorumluyu kaydet'}</Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
 export default function Support({ role, onNavigate }) {
   const data = useStore();
   const { run, notice } = useAction(role);
@@ -166,6 +230,11 @@ export default function Support({ role, onNavigate }) {
   const [onlyBreached, setOnlyBreached] = useState(false);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState('');
+  const [source, setSource] = useState('');
+  const [openId, setOpenId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const web = useWebSync(store);
   const canCreate = can(role, 'manageSupport') || can(role, 'writeOperations');
   const canResolve = can(role, 'manageSupport');
   const now = appNow();
@@ -173,19 +242,49 @@ export default function Support({ role, onNavigate }) {
   const names = useMemo(() => new Map(data.Customers.map((c) => [c.customerId, c.fullName])), [data.Customers]);
 
   const q = lower(query);
+  const opened = openId ? data.Tickets.find((t) => t.ticketId === openId) : null;
+  const webCount = data.Tickets.filter((t) => t.webMessageId).length;
+
+  /** Web mesajı önce sunucuya yazılır; yerel kayıt ve denetim izi sunucu kabul edince güncellenir. */
+  const saveWebMessage = async (ticket, change) => {
+    setBusy(true);
+    setFeedback(null);
+    setMessage('');
+    const result = await updateWebMessage(ticket.webMessageId, change);
+    if (result.ok) {
+      if (change.status !== ticket.status) run(transitionTicket, { ticketId: ticket.ticketId, status: change.status }, `${ticket.ticketId}: ${STATUS_LABELS[change.status]}`);
+      const { patch } = mergeWebMessages(store.getState(), [result.message]);
+      if (Object.keys(patch).length) store.commit(patch);
+      setFeedback({ ok: true, text: 'Değişiklikler sunucuya kaydedildi.' });
+    } else {
+      const text = UPDATE_ERRORS[result.error] ?? 'Sunucuya yazılamadı. Bağlantıyı kontrol edip yeniden deneyin.';
+      setFeedback({ ok: false, text });
+    }
+    setBusy(false);
+    return result;
+  };
   const rows = data.Tickets
     .map((t) => ({ ...t, category: ticketCategory(t.subject), sla: ticketSla(t, now) }))
     .filter((t) => (!status || t.status === status) && (!priority || t.priority === priority)
       && (!category || t.category === category) && (!onlyBreached || t.sla.breached)
+      && (!source || Boolean(t.webMessageId))
       && (lower(t.subject).includes(q) || lower(t.ticketId).includes(q) || lower(names.get(t.customerId)).includes(q)))
     .sort((a, b) => Date.parse(b.openedAt) - Date.parse(a.openedAt));
 
-  const dirty = Boolean(query || status || priority || category || onlyBreached);
-  const resetFilters = () => { setQuery(''); setStatus(''); setPriority(''); setCategory(''); setOnlyBreached(false); };
+  const dirty = Boolean(query || status || priority || category || onlyBreached || source);
+  const resetFilters = () => { setQuery(''); setStatus(''); setPriority(''); setCategory(''); setOnlyBreached(false); setSource(''); };
+  const openDetail = (ticketId) => { setFeedback(null); setMessage(''); setOpenId(ticketId); };
 
   const columns = [
     { key: 'ticketId', label: 'No', sortable: true },
-    { key: 'subject', label: 'Konu' },
+    {
+      key: 'subject', label: 'Konu', render: (t) => (t.webMessageId ? (
+        <span className="inline-grid justify-items-start gap-1">
+          <button type="button" className="ok-link" aria-haspopup="dialog" onClick={() => openDetail(t.ticketId)}>{t.subject}</button>
+          <span className="ok-badge is-info">Web · Gerçek</span>
+        </span>
+      ) : t.subject),
+    },
     {
       key: 'customerId', label: 'Müşteri', sortValue: (t) => names.get(t.customerId), render: (t) => {
         const name = names.get(t.customerId);
@@ -217,8 +316,13 @@ export default function Support({ role, onNavigate }) {
     { key: 'satisfactionScore', label: 'Memnuniyet', sortValue: (t) => t.satisfactionScore ?? -1, render: (t) => (t.satisfactionScore ? `${t.satisfactionScore}/5` : 'Ölçülmedi') },
     {
       key: 'actions', label: 'İşlem', render: (t) => (canResolve && NEXT[t.status] ? (
-        <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => {
+        <Button size="sm" className="h-7 px-2.5 text-xs" disabled={busy && Boolean(t.webMessageId)} onClick={async () => {
           setMessage('');
+          if (t.webMessageId) {
+            const result = await saveWebMessage(t, { status: NEXT[t.status][0], assignee: t.assignee ?? '', resolutionNote: t.resolutionNote ?? '' });
+            if (!result.ok) openDetail(t.ticketId);
+            return;
+          }
           run(transitionTicket, { ticketId: t.ticketId, status: NEXT[t.status][0] }, `${t.ticketId}: ${STATUS_LABELS[NEXT[t.status][0]]}`);
         }}>{NEXT[t.status][1]}</Button>
       ) : '—'),
@@ -252,7 +356,22 @@ export default function Support({ role, onNavigate }) {
       </div>
 
       <Card className={`${CARD} ok-dense`}>
-        <h2>Destek kayıtları ({rows.length.toLocaleString('tr-TR')})</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2>Destek kayıtları ({rows.length.toLocaleString('tr-TR')})</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex gap-0.5 rounded-lg bg-foreground/6 p-0.5 text-xs" role="group" aria-label="Kayıt kaynağı">
+              {SOURCES.map(([value, label]) => (
+                <button key={label} type="button" aria-pressed={source === value} onClick={() => setSource(value)}
+                  className="h-8 cursor-pointer rounded-md px-3 font-semibold aria-pressed:bg-card aria-pressed:font-bold aria-pressed:shadow-sm dark:aria-pressed:bg-white/12">
+                  {value ? `${label} (${webCount})` : label}
+                </button>
+              ))}
+            </div>
+            <Button variant="outline" size="sm" className="h-9 px-2.5 text-xs" disabled={web.syncing} onClick={() => web.refresh()}>
+              <RefreshCw className="size-3.5" aria-hidden="true" /> {web.syncing ? 'Yenileniyor…' : 'Yenile'}
+            </Button>
+          </div>
+        </div>
         <SearchFilterBar query={query} onQueryChange={setQuery} placeholder="Konu, no veya müşteri ara"
           filters={[
             { id: 'status', label: 'Durum', value: status, options: STATUS.ticket.map((s) => [s, STATUS_LABELS[s]]), onChange: setStatus },
@@ -263,9 +382,15 @@ export default function Support({ role, onNavigate }) {
           onReset={dirty ? resetFilters : undefined} />
         {message && <p className="ok-note is-success" role="status">{message}</p>}
         {notice}
-        <DataTable resetKey={`${query}|${status}|${priority}|${category}|${onlyBreached}`} caption="Destek kayıtları" columns={columns} rows={rows} rowKey="ticketId"
-          emptyTitle="Eşleşen destek kaydı yok" emptyText="Filtreleri değiştirin." />
+        <DataTable resetKey={`${query}|${status}|${priority}|${category}|${onlyBreached}|${source}`} caption="Destek kayıtları" columns={columns} rows={rows} rowKey="ticketId"
+          emptyTitle={source && !webCount ? 'Henüz web mesajı yok' : 'Eşleşen destek kaydı yok'}
+          emptyText={source && !webCount ? 'İletişim formundan gelen mesajlar, sunucuya bağlı oturumda burada görünür.' : 'Filtreleri değiştirin.'} />
       </Card>
+
+      <Modal wide open={Boolean(opened?.webMessageId)} title="Web mesajı" onClose={() => setOpenId('')}>
+        {opened?.webMessageId && <WebMessageDetail key={opened.ticketId} ticket={opened} name={names.get(opened.customerId)} role={role}
+          editable={canResolve} busy={busy} feedback={feedback} onSave={saveWebMessage} />}
+      </Modal>
 
       <Modal wide open={creating} title="Yeni talep" onClose={() => setCreating(false)}>
         {creating && <TicketForm role={role} onCancel={() => setCreating(false)} onDone={(text) => { setCreating(false); setMessage(text); }} />}

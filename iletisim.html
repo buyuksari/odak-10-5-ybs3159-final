@@ -22,10 +22,10 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/footer.css?v=i09-ince">
-  <link rel="stylesheet" href="css/iletisim.css">
+  <link rel="stylesheet" href="css/iletisim.css?v=20261228">
   <link rel="stylesheet" href="css/iletisim-yeni.css">
   <script src="js/script.js?v=20261220-4" defer></script>
-  <script type="module" src="js/contact.js?v=20261221-3"></script>
+  <script type="module" src="js/contact.js?v=20261228"></script>
   <link rel="stylesheet" href="css/gece-modu.css?v=2">
   <link rel="stylesheet" href="css/odak-revizyon.css?v=20261223-1">
 </head>
@@ -78,11 +78,11 @@
       <section class="iletisim-mesaj" aria-labelledby="iletisim-form-baslik">
         <h2 id="iletisim-form-baslik">Bize yaz</h2>
         <p id="iletisim-demo">Sorularını, önerilerini ve rezervasyon taleplerini bize yaz; en kısa sürede dönüş yapalım. Hassas bilgi paylaşma.</p>
-        <p id="iletisim-veri">Ad soyad, e-posta, konu ve mesaj bilgilerin yalnızca talebini yanıtlamak için kullanılır. Ayrıntılar için <a href="gizlilik.html">Gizlilik ve KVKK</a> sayfasına bak. Hassas bilgi paylaşma.</p>
+        <p id="iletisim-veri">Ad soyad, e-posta, konu ve mesaj bilgilerin talebini yanıtlamak için kaydedilir; kampanya e-postası yalnızca ayrıca izin verirsen gönderilir. Ayrıntılar için <a href="gizlilik.html">Gizlilik ve KVKK</a> sayfasına bak. Hassas bilgi paylaşma.</p>
         <noscript><p>Mesaj ön izlemesi için JavaScript gerekir.</p></noscript>
         <form id="iletisim-form" aria-describedby="iletisim-demo iletisim-veri" autocomplete="off" name="iletisim" method="post" novalidate>
           <fieldset disabled>
-            <legend>Tüm alanlar zorunludur</legend>
+            <legend>Kampanya izni dışındaki tüm alanlar zorunludur</legend>
             <div hidden><label>Bu alanı boş bırak <input type="text" name="bot-field" autocomplete="off" tabindex="-1"></label></div>
             <div class="iletisim-kimlik">
               <div class="iletisim-alan">
@@ -115,6 +115,17 @@
               <textarea id="iletisim-mesaj" name="message" rows="5" maxlength="1000" required aria-describedby="iletisim-sayac iletisim-mesaj-hata"></textarea>
               <span id="iletisim-sayac">0 / 1000 karakter</span>
               <p class="iletisim-hata" id="iletisim-mesaj-hata"></p>
+            </div>
+            <div class="iletisim-onaylar">
+              <div class="iletisim-onay">
+                <input id="iletisim-kvkk" name="kvkk" type="checkbox" required aria-describedby="iletisim-kvkk-hata">
+                <label for="iletisim-kvkk"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve KVKK<span class="gorunmez"> (yeni sekmede açılır)</span></a> aydınlatma metnini okudum, kabul ediyorum (zorunlu)</label>
+                <p class="iletisim-hata" id="iletisim-kvkk-hata" aria-live="polite"></p>
+              </div>
+              <div class="iletisim-onay">
+                <input id="iletisim-izin" name="marketing" type="checkbox">
+                <label for="iletisim-izin">Kampanya ve duyurular için e-posta izni veriyorum (isteğe bağlı)</label>
+              </div>
             </div>
             <p id="iletisim-form-durum" role="status"></p>
             <button class="iletisim-dugme iletisim-dugme--ana" type="submit">Mesajı gönder</button>

@@ -15,6 +15,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FINANCE_KEYS = ['finans', 'netSatis', 'duzenliGelir', 'ortalamaSiparis'];
 const SYSTEM_PROMPT = "Sen Bandırma'daki 7/24 açık Odak 10,5 Kütüphane & Kafe işletmesinin CRM Operasyon Asistanısın. Yalnızca verilen anonimleştirilmiş CRM özet verilerine ve oturumdaki rolün yetkilerine göre kısa, somut, aksiyon odaklı Türkçe yanıt ver. Veride olmayan sayı uydurma; kişisel müşteri bilgisi isteme. Markdown yıldız/başlık yığını kullanmadan sade paragraf veya kısa maddelerle (en fazla 5 madde) yanıtla.";
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const MESSAGE_UPDATE = /^\/api\/crm\/messages\/([^/]+)\/update$/;
+const MESSAGE_STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 const TRANSITION = /^\/api\/crm\/reservations\/([^/]+)\/(confirm|cancel)$/;
 
 const reply = (body, status = 200, headers = {}) => Response.json(body, {
@@ -53,6 +55,10 @@ export function createCrmBridge({ db, origin, secret, staffPassword, local = fal
     const normalized = channel === 'email' ? text : text.replace(/\D/g, '').slice(-10);
     return normalized ? createHmac('sha256', secret).update(`odak-crm-contact:${channel}:${normalized}`).digest('base64url').slice(0, 22) : '';
   };
+
+  /** Ham e-postayı yalnız Yönetici görür; diğer roller maskeli değer ve eşleştirme anahtarı alır. */
+  const messageFor = (role, row) => ({ ...row, contact_key: contactKey('email', row.email),
+    ...(role !== 'admin' && { email: maskContact(row.email) }) });
 
   // Onay/iptal sonrası ziyaretçiye e-posta. Hata CRM yanıtını asla etkilemez.
   async function notifyTransition(reference, status) {
@@ -119,6 +125,41 @@ export function createCrmBridge({ db, origin, secret, staffPassword, local = fal
           ...(current.role !== 'admin' && { phone: maskContact(r.customer?.phone), email: maskContact(r.customer?.email) }),
         } }));
         return reply({ ok: true, syncedAt: new Date().toISOString(), records });
+      }
+      if (path === '/api/crm/messages' && request.method === 'GET') {
+        const current = session(request);
+        if (!current) return reply({ ok: false, error: 'unauthorized' }, 401);
+        // Mesaj metni kişisel veri içerebilir; Pazarlama rolünün destek ekranı da yoktur.
+        if (!['admin', 'support', 'ops'].includes(current.role)) return reply({ ok: false, error: 'forbidden' }, 403);
+        const { rows } = await db.query('select odak.crm_list_contact_messages() as rows');
+        let list = rows[0]?.rows ?? [];
+        if (typeof list === 'string') list = JSON.parse(list);
+        return reply({ ok: true, syncedAt: new Date().toISOString(), messages: list.map((r) => messageFor(current.role, r)) });
+      }
+      const update = request.method === 'POST' ? MESSAGE_UPDATE.exec(path) : null;
+      if (update) {
+        if (!local && request.headers.get('origin') !== origin) return reply({ ok: false, error: 'forbidden' }, 403);
+        const current = session(request);
+        if (!current) return reply({ ok: false, error: 'unauthorized' }, 401);
+        if (current.role !== 'admin' && current.role !== 'support') return reply({ ok: false, error: 'forbidden' }, 403);
+        const [, id] = update;
+        if (!UUID.test(id)) return reply({ ok: false, error: 'invalid_reference' }, 400);
+        const raw = await request.text();
+        if (raw.length > 8192) return reply({ ok: false, error: 'too_large' }, 413);
+        let body = null;
+        try { body = JSON.parse(raw); } catch { /* geçersiz JSON */ }
+        const { status, assignee = '', resolutionNote = '' } = isPlain(body) ? body : {};
+        if (!MESSAGE_STATUSES.includes(status) || typeof assignee !== 'string' || typeof resolutionNote !== 'string' ||
+            assignee.trim().length > 80 || /[\u0000-\u001f\u007f]/.test(assignee) ||
+            resolutionNote.trim().length > 1000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(resolutionNote)) {
+          return reply({ ok: false, error: 'invalid_body' }, 400);
+        }
+        const { rows } = await db.query('select odak.crm_update_contact_message($1, $2, $3, $4) as row',
+          [id, status, assignee.trim(), resolutionNote.trim()]);
+        let row = rows[0]?.row ?? null;
+        if (typeof row === 'string') row = JSON.parse(row);
+        if (!row) return reply({ ok: false, error: 'not_found' }, 404);
+        return reply({ ok: true, message: messageFor(current.role, row) });
       }
       if (path === '/api/crm/assistant' && request.method === 'POST') {
         if (!local && request.headers.get('origin') !== origin) return reply({ ok: false, error: 'forbidden' }, 403);

@@ -139,6 +139,13 @@ export const SCHEMA = Object.freeze({
       firstResponseAt: f('datetime'),
       resolvedAt: f('datetime'),
       satisfactionScore: f('int'), // yalnızca müşteri verdiyse; türetilmez
+      // Aşağıdakiler yalnız web sitesinden gelen gerçek mesajlarda dolar.
+      webMessageId: f('string'),
+      channel: f('string', { values: CHANNELS }),
+      contactEmail: f('string'), // Yönetici dışındaki oturumlarda sunucudan maskeli gelir
+      message: f('string'),
+      assignee: f('string'),
+      resolutionNote: f('string'),
     },
   },
   Campaigns: {

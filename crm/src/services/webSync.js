@@ -8,6 +8,7 @@ import { applyConsents } from './crmActions.js';
 
 const API_URL = '../api/crm/reservations';
 const ORDERS_URL = '../api/crm/orders';
+const MESSAGES_URL = '../api/crm/messages';
 const TIMEOUT_MS = 5000;
 const DISCONNECTED = Object.freeze({ connected: false, count: 0, latestDay: null });
 
@@ -200,6 +201,133 @@ export function mergeAppRecords(state, records) {
   return { patch: added ? { Customers, Orders, OrderItems, LockerAssignments } : {}, added };
 }
 
+const TICKET_STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
+
+/** Sunucudaki güncel durumu destek kaydına yansıtır; boş alanlar kayıttan kaldırılır. */
+function webTicket(base, r, customer) {
+  const erased = customer?.status === 'anonymized';
+  const email = String(r.email ?? '').trim();
+  const firstResponseAt = toIso(r.first_response_at);
+  const resolvedAt = toIso(r.resolved_at);
+  const next = {
+    ...base,
+    status: TICKET_STATUSES.includes(r.status) ? r.status : base.status,
+    assignee: String(r.assignee ?? ''),
+    // Maskeli değer, daha önce Yönetici oturumunda alınan açık adresin üzerine yazılmaz.
+    contactEmail: erased ? '' : isMasked(email) && base.contactEmail && !isMasked(base.contactEmail) ? base.contactEmail : email,
+    message: erased ? '' : String(r.message ?? ''),
+    resolutionNote: erased ? '' : String(r.resolution_note ?? ''),
+    firstResponseAt,
+    resolvedAt,
+  };
+  for (const key of ['assignee', 'contactEmail', 'message', 'resolutionNote', 'firstResponseAt', 'resolvedAt']) {
+    if (!next[key]) delete next[key];
+  }
+  return next;
+}
+
+const sameRecord = (a, b) => Object.keys({ ...a, ...b }).every((key) => a[key] === b[key]);
+
+/**
+ * "Bize Ulaşın" mesajlarını destek kaydı ve müşteri olarak işler. Kayıt `webMessageId` ile tekildir;
+ * aynı mesaj yeniden gelince yalnız sunucudaki durum, sorumlu ve çözüm notu güncellenir.
+ */
+export function mergeWebMessages(state, records) {
+  let { Customers, Tickets } = state;
+  let consents = { Consents: state.Consents, ConsentHistory: state.ConsentHistory };
+  let added = 0;
+  // Eskiden yeniye: müşteri kaydı ilk temas anıyla açılır.
+  const ordered = records.filter((r) => r?.id && toIso(r.created_at))
+    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  for (const r of ordered) {
+    const openedAt = toIso(r.created_at);
+    const existing = Tickets.find((t) => t.webMessageId === r.id);
+    let customer;
+    if (existing) {
+      customer = Customers.find((c) => c.customerId === existing.customerId);
+    } else {
+      // Anonimleştirilmiş kayda yeni kişisel veri bağlanmaz.
+      customer = findCustomer(Customers.filter((c) => c.status !== 'anonymized'), 'email', r.email, r.contact_key);
+      if (!customer) {
+        customer = {
+          customerId: `CUS-W${shortId(r.id)}`,
+          fullName: String(r.full_name ?? '').trim() || 'Web Müşterisi',
+          phone: '',
+          email: isMasked(r.email) ? '' : String(r.email ?? '').trim().toLowerCase(),
+          channel: 'Web',
+          status: 'active',
+          createdAt: openedAt,
+          ...(r.contact_key && { webContactKey: r.contact_key }),
+        };
+        Customers = [...Customers, customer];
+      }
+    }
+    if (customer && customer.status !== 'anonymized') {
+      // Kronoloji: müşteri kaydı, açtığı talepten sonra olamaz.
+      if (Date.parse(customer.createdAt) > Date.parse(openedAt)) {
+        const earlier = { ...customer, createdAt: openedAt };
+        Customers = Customers.map((c) => (c === customer ? earlier : c));
+        customer = earlier;
+      }
+      Customers = completeCustomer(Customers, customer.customerId, { channel: 'email', contact_value: r.email, contact_key: r.contact_key });
+      customer = Customers.find((c) => c.customerId === customer.customerId);
+    }
+    if (existing) {
+      const next = webTicket(existing, r, customer);
+      if (!sameRecord(existing, next)) Tickets = Tickets.map((t) => (t === existing ? next : t));
+    } else {
+      Tickets = [...Tickets, webTicket({
+        ticketId: `TCK-W${shortId(r.id)}`,
+        customerId: customer.customerId,
+        subject: String(r.subject ?? '').trim() || 'Web mesajı',
+        priority: 'normal',
+        status: 'open',
+        openedAt,
+        channel: 'Web',
+        webMessageId: r.id,
+      }, r, customer)];
+      added += 1;
+    }
+    if (r.marketing_consent === true) {
+      const granted = applyWebConsent({ marketing_consent_at: openedAt, channel: 'email', reference: `MSG-${r.id}` }, customer, consents);
+      if (granted) consents = { Consents: granted.Consents, ConsentHistory: granted.ConsentHistory };
+    }
+  }
+  const patch = {
+    ...(Customers !== state.Customers && { Customers }),
+    ...(Tickets !== state.Tickets && { Tickets }),
+    ...(consents.Consents !== state.Consents && consents),
+  };
+  return { patch, added };
+}
+
+/** Mesaj ucu yoksa ya da hata verirse diğer eşitlemeler etkilenmez. */
+async function syncWebMessages(store) {
+  try {
+    const response = await fetch(MESSAGES_URL, { credentials: 'include', signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const body = response.ok ? await response.json() : null;
+    if (body?.ok !== true || !Array.isArray(body.messages)) return;
+    const { patch } = mergeWebMessages(store.getState(), body.messages);
+    if (Object.keys(patch).length) store.commit(patch);
+  } catch {
+    // yerel mod sessizce sürer
+  }
+}
+
+/** Destek kararını sunucuya yazar; başarılıysa güncel kaydı döndürür. Asla hata fırlatmaz. */
+export async function updateWebMessage(id, { status, assignee = '', resolutionNote = '' }) {
+  try {
+    const response = await fetch(`${MESSAGES_URL}/${encodeURIComponent(id)}/update`, {
+      method: 'POST', credentials: 'include', signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status, assignee, resolutionNote }),
+    });
+    const body = await response.json().catch(() => null);
+    return response.ok && body?.ok === true ? { ok: true, message: body.message } : { ok: false, error: body?.error ?? 'unavailable' };
+  } catch {
+    return { ok: false, error: 'unavailable' };
+  }
+}
+
 /** Sipariş ucu yoksa ya da hata verirse rezervasyon eşitlemesi etkilenmez. */
 async function syncAppRecords(store, signal) {
   try {
@@ -258,7 +386,7 @@ async function runSync(store) {
       result = { connected: true, count: records.length, added, latestDay: days.at(-1) ?? null, syncedAt: result.syncedAt,
         pendingRefs: records.filter((r) => r.status === 'pending').map((r) => String(r.reference)),
         pendingItems: records.filter((r) => r.status === 'pending').map(toPendingItem).sort(byStart) };
-      await syncAppRecords(store, controller.signal);
+      await Promise.all([syncAppRecords(store, controller.signal), syncWebMessages(store)]);
     }
   } catch {
     // Ağ hatası, zaman aşımı ya da bozuk yanıt: yerel mod sessizce sürer.

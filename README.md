@@ -113,6 +113,10 @@ Masaüstüne kurmak ve simgesini eklemek için:
 2. **Masaüstüne Yükle** düğmesine bas (görünmezse tarayıcı menüsünden “Uygulamayı yükle”).
 3. ODAK 10,5 simgesi uygulama listesine eklenir; uygulama adres çubuğu olmayan kendi penceresinde açılır. İşletim sistemi sorarsa masaüstü kısayoluna izin ver.
 
+KDE Plasma masaüstüne eklenen ODAK 10,5 kısayolu:
+
+<img src="docs/readme/app-masaustu-ikon.png" alt="KDE Plasma masaüstünde ODAK 10,5 · AI &amp; Kafe simgesi" width="124">
+
 ### Odak CRM ekranları
 
 <table>

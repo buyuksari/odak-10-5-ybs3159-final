@@ -459,7 +459,7 @@ Ayrıntılı denetimler: [Sistem denetimi](docs/phase-2-audit.md) · [Kalite rap
 | Güncel mimari ve veri akışı | [`docs/mimari.md`](docs/mimari.md) |
 | KPI, RFM ve kohort tanımları | [`docs/kpi-tanimlari.md`](docs/kpi-tanimlari.md) |
 | Yapay zekâ istemleri | [`app/prompts/`](app/prompts/) |
-| İstem kitapçığı | [`docs/istem-kitapcigi.md`](docs/istem-kitapcigi.md) |
+| İstem kitapçığı | [`docs/istem-kitapcigi.md`](docs/istem-kitapcigi.md) · [PDF](docs/Odak105_YBS3159_Istem_Kitapcigi.pdf) |
 | İlk servis seçimi araştırması | [`docs/technical-architecture.md`](docs/technical-architecture.md) |
 | Veritabanı tasarımı | [`docs/database-design.md`](docs/database-design.md) |
 | Rezervasyon API'si | [`docs/reservation-api.md`](docs/reservation-api.md) |

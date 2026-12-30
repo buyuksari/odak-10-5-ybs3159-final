@@ -486,7 +486,7 @@ Ayrıntılı denetimler: [Sistem denetimi](docs/phase-2-audit.md) · [Kalite rap
 | Üye | Görev dağılımı |
 |---|---|
 | **Mustafa BÜYÜKSARI** | Proje koordinasyonu, full-stack mimari, veritabanı & API, CRM web köprüsü, PWA ve canlı yayın |
-| **Elif YAMACI** | UI/UX tasarım sistemi, marka kimliği, ziyaretçi sitesi arayüzü ve görsel üretim |
+| **[Elif YAMACI](https://github.com/ElifYamaci)** | UI/UX tasarım sistemi, marka kimliği, ziyaretçi sitesi arayüzü ve görsel üretim |
 | **Ahmet ATAÇ** | CRM veri modeli, sentetik veri üretimi, KPI/RFM/kohort analitiği ve doğrulama testleri |
 | **Hacer Ayça ERDEM** | Yapay zekâ asistanı senaryoları, bilgi tabanı, `prompts/` yapısı ve CO-STAR istem dokümantasyonu |
 | **Hilal BAYRAM** | İşletme kuralları, rezervasyon ve KVKK süreçleri, kalite/erişilebilirlik denetimi ve sunum hazırlığı |

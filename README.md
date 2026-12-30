@@ -40,7 +40,15 @@ Odak 10,5, Bandırma’da öğrencilere ve uzaktan çalışanlara rezervasyonlu 
 
 ### 2–3 Dakikalık Tanıtım Videosu
 
-> 🎬 **[Tanıtım videosu bağlantısı eklenecek]**
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=p2uxhIIJhVU"><img src="https://img.youtube.com/vi/p2uxhIIJhVU/maxresdefault.jpg" alt="Odak 10,5 tanıtım videosunu YouTube'da izle" width="80%"></a>
+
+[![YouTube'da izle](https://img.shields.io/badge/▶_Tanıtım_videosunu_izle-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=p2uxhIIJhVU)
+
+🎬 **[https://www.youtube.com/watch?v=p2uxhIIJhVU](https://www.youtube.com/watch?v=p2uxhIIJhVU)**
+
+</div>
 
 ## Proje
 

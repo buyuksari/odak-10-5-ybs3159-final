@@ -42,7 +42,6 @@ Depo **herkese açıktır**: https://github.com/buyuksari/odak-10-5-ybs3159-fina
 
 ## Açık işler
 
-- README'deki 2–3 dakikalık tanıtım videosu bağlantısı yer tutucudur.
 - İstem kitapçığı `docs/istem-kitapcigi.md` içindedir; yeni istem eklenince PDF `node scripts/build-kitapcik-pdf.mjs` ile yeniden üretilir.
 - Üretimde herkese açık Gemini erişimi için sağlayıcı koşulları doğrulanmalı.
 
